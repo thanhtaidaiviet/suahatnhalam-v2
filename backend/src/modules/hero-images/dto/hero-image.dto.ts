@@ -1,0 +1,51 @@
+import { IsString, IsOptional, IsBoolean } from 'class-validator';
+
+export class CreateHeroImageDto {
+  @IsString()
+  title!: string;
+
+  @IsOptional()
+  @IsString()
+  titleColor?: string;
+
+  @IsString()
+  imageUrl!: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
+  @IsString()
+  descriptionColor?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+}
+
+export class UpdateHeroImageDto {
+  @IsOptional()
+  @IsString()
+  title?: string;
+
+  @IsOptional()
+  @IsString()
+  titleColor?: string;
+
+  @IsOptional()
+  @IsString()
+  imageUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
+  @IsString()
+  descriptionColor?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+}

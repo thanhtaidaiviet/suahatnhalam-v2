@@ -1,0 +1,33 @@
+import { Controller, Get, Post, Body, Param, Put, Delete } from '@nestjs/common';
+import { ReviewsService } from './reviews.service';
+import { CreateReviewDto, UpdateReviewDto } from './dto/review.dto';
+
+@Controller('api/reviews')
+export class ReviewsController {
+  constructor(private readonly reviewsService: ReviewsService) {}
+
+  @Post()
+  create(@Body() createReviewDto: CreateReviewDto) {
+    return this.reviewsService.create(createReviewDto);
+  }
+
+  @Get()
+  findAll() {
+    return this.reviewsService.findAll();
+  }
+
+  @Get(':id')
+  findById(@Param('id') id: string) {
+    return this.reviewsService.findById(id);
+  }
+
+  @Put(':id')
+  update(@Param('id') id: string, @Body() updateReviewDto: UpdateReviewDto) {
+    return this.reviewsService.update(id, updateReviewDto);
+  }
+
+  @Delete(':id')
+  delete(@Param('id') id: string) {
+    return this.reviewsService.delete(id);
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "ecommerce-backend",
+  "displayName": "E-Commerce Backend",
+  "version": "1.0.0",
+  "description": "NestJS E-Commerce Backend API",
+  "license": "MIT"
+}

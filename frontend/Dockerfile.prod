@@ -1,0 +1,29 @@
+FROM node:18-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+
+# NEXT_PUBLIC_* vars must be available at BUILD time so Next.js can inline
+# them into the client bundle. Pass them via --build-arg or compose `args`.
+ARG NEXT_PUBLIC_API_URL=http://localhost:3001
+ARG NEXT_PUBLIC_APP_NAME=E-Commerce
+ARG NEXT_PUBLIC_CDN_URL
+ARG NEXT_PUBLIC_CDN_TYPE=local
+ARG NEXT_PUBLIC_R2_BUCKET=ecommerce-images
+
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_PUBLIC_APP_NAME=$NEXT_PUBLIC_APP_NAME \
+    NEXT_PUBLIC_CDN_URL=$NEXT_PUBLIC_CDN_URL \
+    NEXT_PUBLIC_CDN_TYPE=$NEXT_PUBLIC_CDN_TYPE \
+    NEXT_PUBLIC_R2_BUCKET=$NEXT_PUBLIC_R2_BUCKET
+
+RUN npm run build
+
+ENV NODE_ENV=production
+EXPOSE 3000
+
+CMD ["npm", "run", "start"]

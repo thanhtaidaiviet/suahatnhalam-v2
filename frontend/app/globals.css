@@ -1,0 +1,321 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Theme tokens */
+:root {
+  /* Primary */
+  --primary: #7d7d23;
+  --primary-hover: #5f5f1a;
+  --primary-soft: #e6e8c7;
+
+  /* Surfaces */
+  --bg: #fbfaf3;
+  --surface: #f2f0e4;
+  --border: #d9d5c6;
+
+  /* Text */
+  --text: #1f1f16;
+  --text-muted: #575645;
+
+  /* Accents used by gradients/utilities */
+  --accent-terracotta: #c46a3a;
+  --accent-sage: #7f9b6a;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-secondary), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Custom animations */
+@layer utilities {
+  /* Smooth fade-in animations */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeInDown {
+    from {
+      opacity: 0;
+      transform: translateY(-30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes floatUp {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(201, 99, 123, 0.4);
+    }
+    70% {
+      box-shadow: 0 0 0 10px rgba(201, 99, 123, 0);
+    }
+  }
+
+  @keyframes gentle-float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -1000px 0;
+    }
+    100% {
+      background-position: 1000px 0;
+    }
+  }
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(400px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes glow-pulse {
+    0% {
+      opacity: 0.6;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.6;
+    }
+  }
+
+  /* Utility classes */
+  .animate-fade-in {
+    animation: fadeIn 0.6s ease-out;
+  }
+
+  .animate-fade-in-up {
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .animate-fade-in-down {
+    animation: fadeInDown 0.8s ease-out;
+  }
+
+  .animate-slide-in-left {
+    animation: slideInLeft 0.8s ease-out;
+  }
+
+  .animate-slide-in-right {
+    animation: slideInRight 0.8s ease-out;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.6s ease-out;
+  }
+
+  .animate-float-up {
+    animation: floatUp 3s ease-in-out infinite;
+  }
+
+  .animate-pulse-glow {
+    animation: pulseGlow 2s infinite;
+  }
+
+  .animate-gentle-float {
+    animation: gentle-float 2.5s ease-in-out infinite;
+  }
+
+  .animate-shimmer {
+    animation: shimmer 2s infinite;
+  }
+
+  .animate-glow-pulse {
+    animation: glow-pulse 2s ease-in-out infinite;
+  }
+
+  /* Smooth transitions */
+  .transition-smooth {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .transition-smooth-slow {
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .transition-smooth-slower {
+    transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Button styles */
+  .btn-primary {
+    @apply px-8 py-3 font-semibold text-[color:var(--bg)] bg-primary rounded-full hover:bg-primary-hover hover:shadow-lg transition-all duration-300 transform hover:scale-105 active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply px-8 py-3 font-semibold text-text bg-primary-soft border border-border rounded-full hover:bg-primary hover:text-[color:var(--bg)] hover:border-primary transition-all duration-300 transform hover:scale-105 active:scale-95;
+  }
+
+  /* Premium text effects */
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(90deg, var(--primary), var(--primary-hover));
+  }
+
+  /* Premium glassmorphism effect */
+  .glass-effect {
+    @apply backdrop-blur-md bg-white bg-opacity-70 border border-white border-opacity-30;
+  }
+
+  /* Premium shadow effects */
+  .shadow-premium {
+    @apply shadow-[0_20px_40px_-10px_rgba(201,99,123,0.16)];
+  }
+
+  .shadow-premium-lg {
+    @apply shadow-[0_25px_50px_-15px_rgba(201,99,123,0.22)];
+  }
+
+  /* Text selections */
+  ::selection {
+    background-color: color-mix(in srgb, var(--primary) 18%, white);
+    color: var(--text);
+  }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--surface) 55%, white);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-hover);
+}
+
+/* Featured products: 1 row, show 5 items then horizontal scroll */
+.featured-products-scroll {
+  --cols: 1;
+  --gap: 1.5rem;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--gap) * (var(--cols) - 1))) / var(--cols));
+  gap: var(--gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.5rem;
+  scrollbar-width: none; /* Firefox */
+  touch-action: pan-y;
+}
+
+.featured-products-scroll::-webkit-scrollbar {
+  height: 0; /* Chrome/Safari */
+}
+
+.featured-products-scroll.is-dragging {
+  scroll-snap-type: none;
+}
+
+.featured-products-item {
+  scroll-snap-align: start;
+}
+
+@media (min-width: 640px) {
+  .featured-products-scroll {
+    --cols: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .featured-products-scroll {
+    --cols: 4;
+    --gap: 1.25rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .featured-products-scroll {
+    --cols: 5;
+  }
+}

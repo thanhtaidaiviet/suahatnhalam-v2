@@ -1,0 +1,2 @@
+nest:
+  $(npm bin)/nest

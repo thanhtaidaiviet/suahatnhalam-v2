@@ -1,0 +1,17 @@
+.env
+.env.local
+node_modules/
+dist/
+.next/
+coverage/
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+.vscode/
+.idea/
+build/
+__MACOSX/
+
+# Local export artifacts (DB dumps / docker images / source bundles)
+docker-exports/
