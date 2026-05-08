@@ -44,6 +44,13 @@ async function bootstrap() {
       crossOriginResourcePolicy: { policy: 'cross-origin' },
     }),
   );
+  
+  // Ensure UTF-8 encoding for all responses
+  app.use((req, res, next) => {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    next();
+  });
+  
   app.enableCors({
     origin: corsOriginValidator,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',

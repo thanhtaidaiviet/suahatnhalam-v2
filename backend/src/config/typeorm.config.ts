@@ -16,6 +16,10 @@ export function buildTypeOrmOptions(): DataSourceOptions {
     synchronize: true,
     logging: process.env.NODE_ENV !== 'production' ? ['error', 'warn'] : ['error'],
     entities: [__dirname + '/../**/*.entity{.ts,.js}'],
+    extra: {
+      charset: 'utf8mb4',
+      connectionLimit: 10,
+    },
   };
 }
 
