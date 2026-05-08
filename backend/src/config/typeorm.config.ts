@@ -13,7 +13,7 @@ export function buildTypeOrmOptions(): DataSourceOptions {
     url: databaseUrl || mustGetEnv('DATABASE_URL'),
     // In dev, we use `synchronize` to unblock quickly.
     // For production, switch to migrations.
-    synchronize: process.env.NODE_ENV !== 'production',
+    synchronize: true,
     logging: process.env.NODE_ENV !== 'production' ? ['error', 'warn'] : ['error'],
     entities: [__dirname + '/../**/*.entity{.ts,.js}'],
   };
