@@ -16,21 +16,15 @@ export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Public()
-  @Post('guest')
-  async createGuestOrder(@Body() createOrderDto: CreateOrderDto) {
-    return this.ordersService.createGuestOrder(createOrderDto);
-  }
-
-  @Public()
   @Get('public/:id')
   async getPublicOrderById(@Param('id') id: string) {
     return this.ordersService.getOrderById(id);
   }
 
+  @Public()
   @Post()
-  async createOrder(@CurrentUser() user: any, @Body() createOrderDto: CreateOrderDto) {
-    const userId = user?.id ?? user?._id;
-    return this.ordersService.createOrder(userId, createOrderDto);
+  async createOrder(@Body() createOrderDto: CreateOrderDto) {
+    return this.ordersService.createOrder(createOrderDto);
   }
 
   @Get()

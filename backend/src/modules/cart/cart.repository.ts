@@ -33,6 +33,15 @@ export class CartRepository {
     return this.cartsRepo.save(cart);
   }
 
+  async replaceItems(
+    userId: string,
+    items: Array<{ productId: string; quantity: number; priceAtTime: number }>,
+  ): Promise<Cart> {
+    const cart = await this.findByUserId(userId);
+    cart.items = items;
+    return this.cartsRepo.save(cart);
+  }
+
   async updateItem(userId: string, productId: string, quantity: number): Promise<Cart> {
     const cart = await this.findByUserId(userId);
     const item = cart.items.find((i) => i.productId.toString() === productId);

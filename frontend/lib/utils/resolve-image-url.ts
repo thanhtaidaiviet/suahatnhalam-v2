@@ -1,4 +1,4 @@
-export function resolveImageUrl(input?: string | null): string {
+﻿export function resolveImageUrl(input?: string | null): string {
   if (!input) return '';
 
   const src = String(input).trim();
@@ -10,12 +10,12 @@ export function resolveImageUrl(input?: string | null): string {
   // Protocol-relative URL
   if (src.startsWith('//')) return `https:${src}`;
 
-  const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001').replace(/\/$/, '');
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
   const cdnBase = (process.env.NEXT_PUBLIC_CDN_URL || apiBase).replace(/\/$/, '');
 
   // Root-relative paths can be either:
-  // - API-served paths (e.g. "/api/...", "/uploads/...") → use API base
-  // - CDN/public asset paths (e.g. "/products/...", "/images/...") → use CDN base
+  // - API-served paths (e.g. "/api/...", "/uploads/...") â†’ use API base
+  // - CDN/public asset paths (e.g. "/products/...", "/images/...") â†’ use CDN base
   //
   // Previously we always prefixed apiBase which breaks CDN paths that start with "/".
   if (src.startsWith('/')) {

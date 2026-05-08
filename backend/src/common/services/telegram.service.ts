@@ -12,9 +12,11 @@ export class TelegramService {
 
   constructor(private readonly configService: ConfigService) {}
 
-  async sendMessage(text: string) {
+  async sendMessage(text: string, messageThreadId?: number) {
     const token = this.configService.get<string>('TELEGRAM_BOT_TOKEN');
     const chatId = this.configService.get<string>('TELEGRAM_CHAT_ID');
+    const defaultThreadId = this.configService.get<number>('TELEGRAM_MESSAGE_THREAD_ID') || 366;
+    const threadId = messageThreadId || defaultThreadId;
 
     if (!token || !chatId) return;
 
@@ -24,6 +26,7 @@ export class TelegramService {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           chat_id: chatId,
+          message_thread_id: threadId,
           text,
           parse_mode: 'HTML',
           disable_web_page_preview: true,

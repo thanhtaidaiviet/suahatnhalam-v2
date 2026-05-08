@@ -63,12 +63,28 @@ export interface CartItem {
   priceAtTime: number;
 }
 
+export interface GuestCartSummary {
+  items: Array<{
+    productId: string;
+    productName: string;
+    quantity: number;
+    priceAtTime: number;
+    subtotal: number;
+    image?: string;
+  }>;
+  subtotal: number;
+  tax: number;
+  shipping: number;
+  total: number;
+}
+
 export interface Order {
   _id?: string;
   id?: string;
   orderNumber: string;
   userId?: string | null;
   status: 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled';
+  paymentMethod?: 'cod' | 'bank_transfer' | string;
   items: Array<{
     productId: string;
     productName: string;

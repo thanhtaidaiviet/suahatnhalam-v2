@@ -75,7 +75,18 @@ export default function OrderDetailPage() {
 
       {order.status === 'pending' && order.paymentStatus === 'pending' && (
         <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded mb-6">
-          ✓ Order created successfully! Please proceed to payment.
+          ✓ Đặt hàng thành công! {order.paymentMethod === 'bank_transfer' ? 'Vui lòng xem thông tin chuyển khoản bên dưới.' : 'Đơn hàng sẽ sớm được xử lý.'}
+        </div>
+      )}
+
+      {order.paymentMethod === 'bank_transfer' && order.paymentStatus === 'pending' && (
+        <div className="bg-blue-50 border border-blue-200 text-blue-800 px-6 py-5 rounded-lg mb-6">
+          <h3 className="font-bold text-lg mb-2">Thông tin chuyển khoản</h3>
+          <p className="mb-2">Vui lòng chuyển khoản số tiền <strong>{order.total.toLocaleString()}đ</strong> với nội dung:</p>
+          <div className="bg-white p-4 rounded border border-blue-100 font-mono text-center text-lg mb-2 shadow-sm font-bold tracking-wider">
+            {order.orderNumber}
+          </div>
+          <p className="text-sm mt-3">Chúng tôi sẽ xử lý đơn hàng ngay khi nhận được thanh toán.</p>
         </div>
       )}
 
@@ -100,6 +111,12 @@ export default function OrderDetailPage() {
                 <span className="text-gray-600">Payment Status:</span>
                 <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getStatusColor(order.paymentStatus)}`}>
                   {order.paymentStatus.charAt(0).toUpperCase() + order.paymentStatus.slice(1)}
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-gray-600">Payment Method:</span>
+                <span className="font-semibold">
+                  {order.paymentMethod === 'bank_transfer' ? 'Chuyển khoản (Bank Transfer)' : (order.paymentMethod === 'cod' ? 'Thanh toán khi nhận hàng (COD)' : (order.paymentMethod || 'COD'))}
                 </span>
               </div>
               {order.trackingNumber && (

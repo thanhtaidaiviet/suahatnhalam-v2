@@ -15,4 +15,7 @@ export const config = {
   CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:3000',
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
   STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+  TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
+  TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID,
+  TELEGRAM_MESSAGE_THREAD_ID: parseInt(process.env.TELEGRAM_MESSAGE_THREAD_ID || '366', 10),
 };

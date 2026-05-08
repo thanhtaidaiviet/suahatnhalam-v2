@@ -14,72 +14,25 @@ export class OrdersService {
     private readonly telegramService: TelegramService,
   ) {}
 
-  async createOrder(userId: string, createOrderDto: CreateOrderDto) {
-    // Get cart items
-    const cart = await this.cartService.getCart(userId);
-    if (!cart || cart.items.length === 0) {
-      throw new BadRequestException('Cart is empty');
-    }
+  async createOrder(createOrderDto: CreateOrderDto) {
+    const sourceItems = createOrderDto.items?.length
+      ? createOrderDto.items
+      : createOrderDto.userId
+        ? (await this.cartService.getCart(createOrderDto.userId)).items
+        : [];
 
-    const itemsForOrder: Array<any> = [];
-
-    // Validate stock
-    for (const item of cart.items) {
-      const product = await this.productsService.findById(item.productId.toString());
-      if (product.stock < item.quantity) {
-        throw new BadRequestException(`${product.name} is out of stock`);
-      }
-
-      itemsForOrder.push({
-        productId: item.productId,
-        productName: product.name,
-        quantity: item.quantity,
-        pricePerUnit: item.priceAtTime,
-        subtotal: item.priceAtTime * item.quantity,
-      });
-    }
-
-    // Calculate totals
-    const subtotal = cart.items.reduce((sum, item) => {
-      return sum + item.priceAtTime * item.quantity;
-    }, 0);
-    const tax = subtotal * 0.08;
-    const shipping = 10;
-    const total = subtotal + tax + shipping;
-
-    // Create order
-    const order = await this.ordersRepository.create({
-      userId,
-      orderNumber: this.generateOrderNumber(),
-      items: itemsForOrder,
-      shippingAddress: createOrderDto.shippingAddress,
-      billingAddress: createOrderDto.billingAddress || createOrderDto.shippingAddress,
-      subtotal,
-      tax,
-      shipping,
-      total,
-      paymentStatus: 'pending',
-      status: 'pending',
-      notes: createOrderDto.notes,
-    });
-
-    await this.telegramService.sendMessage(this.formatOrderMessage(order, 'NEW ORDER'));
-    return order;
-  }
-
-  async createGuestOrder(createOrderDto: CreateOrderDto) {
-    if (!createOrderDto.items || createOrderDto.items.length === 0) {
+    if (!sourceItems.length) {
       throw new BadRequestException('Items are required');
     }
 
     const itemsForOrder: Array<any> = [];
 
     // Validate stock + compute from current product prices
-    for (const item of createOrderDto.items) {
-      const productId = item?.productId;
+    for (const item of sourceItems) {
+      const productId = item?.productId || item?.id || item?._id;
       const quantity = Number(item?.quantity || 0);
       if (!productId || quantity <= 0) {
-        throw new BadRequestException('Invalid items');
+        throw new BadRequestException('Each item must include productId and quantity > 0');
       }
 
       const product = await this.productsService.findById(productId.toString());
@@ -98,12 +51,12 @@ export class OrdersService {
     }
 
     const subtotal = itemsForOrder.reduce((sum, i) => sum + i.subtotal, 0);
-    const tax = subtotal * 0.08;
-    const shipping = 10;
+    const tax = 0;
+    const shipping = 0;
     const total = subtotal + tax + shipping;
 
     const order = await this.ordersRepository.create({
-      userId: null,
+      userId: createOrderDto.userId || null,
       orderNumber: this.generateOrderNumber(),
       items: itemsForOrder,
       shippingAddress: createOrderDto.shippingAddress,
@@ -115,9 +68,17 @@ export class OrdersService {
       paymentStatus: 'pending',
       status: 'pending',
       notes: createOrderDto.notes,
+      paymentMethod: (createOrderDto as any).paymentMethod,
     });
 
-    await this.telegramService.sendMessage(this.formatOrderMessage(order, 'NEW GUEST ORDER'));
+    await this.telegramService.sendMessage(
+      this.formatOrderMessage(order, createOrderDto.userId ? 'NEW ORDER' : 'NEW ORDER'),
+    );
+
+    if (createOrderDto.userId) {
+      await this.cartService.clearCart(createOrderDto.userId);
+    }
+
     return order;
   }
 
@@ -191,19 +152,23 @@ export class OrdersService {
       .join('\n');
 
     const shipping = order?.shippingAddress || {};
+    // Handle both old format (addressLine1, ward, district) and new format (street, city, state)
     const shippingText = [
       this.escapeHtml(shipping?.fullName),
       this.escapeHtml(shipping?.phone),
-      this.escapeHtml(shipping?.addressLine1),
+      this.escapeHtml(shipping?.email),
+      this.escapeHtml(shipping?.street || shipping?.addressLine1),
       this.escapeHtml(shipping?.addressLine2),
       this.escapeHtml(shipping?.ward),
-      this.escapeHtml(shipping?.district),
-      this.escapeHtml(shipping?.city),
-      this.escapeHtml(shipping?.province),
+      this.escapeHtml(shipping?.zipCode),
+      this.escapeHtml(shipping?.city || shipping?.district),
+      this.escapeHtml(shipping?.state || shipping?.province),
       this.escapeHtml(shipping?.country),
     ]
       .filter((x) => x && x !== '')
       .join(', ');
+
+    const notesText = order?.notes ? this.escapeHtml(order.notes) : null;
 
     return [
       `<b>${this.escapeHtml(title)}</b>`,
@@ -214,8 +179,10 @@ export class OrdersService {
       '',
       itemLines ? `<b>Items</b>\n${itemLines}` : '',
       '',
-      `<b>Total</b>: ${Number(order?.total ?? 0)}`,
+      `<b>Total</b>: <b>${Number(order?.total ?? 0).toFixed(2)}</b>`,
+      `<b>Payment</b>: ${this.escapeHtml(order?.paymentMethod || 'cod')}`,
       shippingText ? `<b>Ship to</b>: ${shippingText}` : '',
+      notesText ? `<b>Notes</b>: ${notesText}` : '',
     ]
       .filter(Boolean)
       .join('\n');

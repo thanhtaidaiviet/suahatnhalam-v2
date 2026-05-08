@@ -107,6 +107,20 @@ const nextConfig = {
         port: '',
         pathname: '/**',
       },
+      // Explicit production API
+      {
+        protocol: 'https',
+        hostname: 'api-prod.suahatnhalam.xyz',
+        port: '',
+        pathname: '/**',
+      },
+      // Local backend on port 3301
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '3301',
+        pathname: '/**',
+      },
       // External image sources (for testing/demo)
       {
         protocol: 'https',
@@ -136,11 +150,12 @@ const nextConfig = {
   // ENVIRONMENT VARIABLES
   // ============================================
   env: {
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001',
+    // If not provided, detect based on NODE_ENV. In prod, use the real API domain.
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? 'https://api-prod.suahatnhalam.xyz' : 'http://localhost:3001'),
     NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME || 'E-Commerce',
     // CDN Configuration
-    NEXT_PUBLIC_CDN_URL: process.env.NEXT_PUBLIC_CDN_URL || 'http://localhost:3001',
-    NEXT_PUBLIC_CDN_TYPE: process.env.NEXT_PUBLIC_CDN_TYPE || 'local', // 'cloudflare-images' or 'r2'
+    NEXT_PUBLIC_CDN_URL: process.env.NEXT_PUBLIC_CDN_URL || '',
+    NEXT_PUBLIC_CDN_TYPE: process.env.NEXT_PUBLIC_CDN_TYPE || 'local',
     NEXT_PUBLIC_R2_BUCKET: process.env.NEXT_PUBLIC_R2_BUCKET || 'ecommerce-images',
   },
   

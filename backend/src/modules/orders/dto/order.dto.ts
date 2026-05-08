@@ -1,8 +1,13 @@
-import { IsArray, IsObject, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsObject, IsOptional, IsString, Allow } from 'class-validator';
 
 export class CreateOrderDto {
+  @IsOptional()
+  @IsString()
+  userId?: string;
+
+  @IsOptional()
   @IsArray()
-  items!: Array<any>;
+  items?: Array<any>;
 
   @IsObject()
   shippingAddress!: any;
@@ -14,6 +19,10 @@ export class CreateOrderDto {
   @IsOptional()
   @IsString()
   notes?: string;
+
+  @IsOptional()
+  @Allow()
+  paymentMethod?: string;
 }
 
 export class UpdateOrderStatusDto {

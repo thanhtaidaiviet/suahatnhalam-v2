@@ -30,10 +30,12 @@ services:
     image: ecommerce-backend:local
     container_name: ecommerce-backend
     restart: unless-stopped
+    command: npm run start:prod
     env_file:
       - ./backend/.env
     expose:
       - "3001"
+    ports: []
     environment:
       NODE_ENV: production
       PORT: 3001
@@ -43,6 +45,7 @@ services:
     depends_on:
       - postgres
       - redis
+    volumes: []
     networks:
       - ecommerce-network
 
@@ -52,19 +55,22 @@ services:
       dockerfile: Dockerfile.prod
       args:
         # NEXT_PUBLIC_* must be passed at BUILD time, not runtime.
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api-prod.suahatnhalam.xyz}
+        # Use /api for same-origin requests through nginx proxy
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api}
         NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-E-Commerce Platform}
+        NEXT_PUBLIC_CDN_URL: ${NEXT_PUBLIC_CDN_URL:-https://pub-80f363568dc644c4ab21965e90acf1e3.r2.dev}
+        NEXT_PUBLIC_CDN_TYPE: ${NEXT_PUBLIC_CDN_TYPE:-r2}
     image: ecommerce-frontend:local
     container_name: ecommerce-frontend
     restart: unless-stopped
     expose:
       - "3000"
+    ports: []
     environment:
       NODE_ENV: production
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api-prod.suahatnhalam.xyz}
-      NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-E-Commerce Platform}
     depends_on:
       - backend
+    volumes: []
     networks:
       - ecommerce-network
 

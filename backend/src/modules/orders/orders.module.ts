@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Order } from './entities/order.entity';
 import { OrdersController } from './orders.controller';
+import { CheckoutController } from './checkout.controller';
 import { OrdersService } from './orders.service';
 import { OrdersRepository } from './orders.repository';
 import { CartModule } from '../cart/cart.module';
@@ -14,7 +15,7 @@ import { TelegramService } from '../../common/services/telegram.service';
     CartModule,
     ProductsModule,
   ],
-  controllers: [OrdersController],
+  controllers: [OrdersController, CheckoutController],
   providers: [OrdersService, OrdersRepository, TelegramService],
   exports: [OrdersService],
 })

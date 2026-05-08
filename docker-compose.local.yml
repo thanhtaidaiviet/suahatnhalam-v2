@@ -1,0 +1,72 @@
+services:
+  postgres-local:
+    image: postgres:16-alpine
+    container_name: ecommerce-postgres-local
+    ports:
+      - '55432:5432'
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ecommerce
+    volumes:
+      - postgres_local_data:/var/lib/postgresql/data
+    networks:
+      - ecommerce-local-network
+
+  redis-local:
+    image: redis:7-alpine
+    container_name: ecommerce-redis-local
+    ports:
+      - '56379:6379'
+    networks:
+      - ecommerce-local-network
+
+  backend-local:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ecommerce-backend-local
+    ports:
+      - '3301:3001'
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: postgres://postgres:postgres@postgres-local:5432/ecommerce
+      REDIS_URL: redis://redis-local:6379
+      JWT_SECRET: dev_jwt_secret_key
+      JWT_EXPIRATION: 7d
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_dummy}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_test_dummy}
+    depends_on:
+      - postgres-local
+      - redis-local
+    networks:
+      - ecommerce-local-network
+
+  frontend-local:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3301
+        NEXT_PUBLIC_APP_NAME: E-Commerce Platform Local
+    container_name: ecommerce-frontend-local
+    ports:
+      - '3300:3000'
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3301
+      NEXT_PUBLIC_APP_NAME: E-Commerce Platform Local
+    depends_on:
+      - backend-local
+    networks:
+      - ecommerce-local-network
+
+networks:
+  ecommerce-local-network:
+    driver: bridge
+
+volumes:
+  postgres_local_data:
+    driver: local

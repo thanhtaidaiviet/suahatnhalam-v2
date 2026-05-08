@@ -9,7 +9,7 @@ import {
 
 export type OrderStatus = 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled';
 export type PaymentStatus = 'pending' | 'completed' | 'failed';
-export type PaymentMethod = 'card' | 'paypal' | 'bank_transfer';
+export type PaymentMethod = 'card' | 'paypal' | 'bank_transfer' | 'cod';
 
 @Entity({ name: 'orders' })
 export class Order {
@@ -21,7 +21,7 @@ export class Order {
   orderNumber!: string;
 
   @Index()
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ type: 'text', nullable: true })
   userId?: string | null;
 
   @Index()

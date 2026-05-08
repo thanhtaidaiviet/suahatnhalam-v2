@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { useEffect, useState, useCallback } from 'react';
@@ -31,7 +31,7 @@ export default function HeroSection() {
     
     const fetchHeroImages = async () => {
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL;
         // force bypass cache on client side
         const res = await fetch(`${baseUrl}/api/hero-images/active?t=${Date.now()}`);
         if (!res.ok) throw new Error('Failed to fetch banner');
@@ -42,7 +42,7 @@ export default function HeroSection() {
           setHeroImages(images);
         }
       } catch (error) {
-        console.error('Lỗi khi tải hero images:', error);
+        console.error('Lá»—i khi táº£i hero images:', error);
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -99,8 +99,8 @@ export default function HeroSection() {
     return (
       <section className="relative w-full bg-surface flex flex-col items-center justify-center py-24 sm:py-28">
          <h1 className="text-4xl md:text-5xl lg:text-6xl font-light text-gray-900 tracking-tight leading-tight text-center">
-            Sữa hạt <br/>
-            <span className="text-primary font-semibold">handmade</span> mỗi ngày
+            Sá»¯a háº¡t <br/>
+            <span className="text-primary font-semibold">handmade</span> má»—i ngÃ y
          </h1>
       </section>
     );
@@ -142,7 +142,7 @@ export default function HeroSection() {
                     href="/products"
                     className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-[color:var(--bg)] text-sm sm:text-base font-medium hover:bg-primary-hover transition-colors"
                   >
-                    Xem sản phẩm
+                    Xem sáº£n pháº©m
                   </Link>
                 </div>
               </div>
@@ -153,7 +153,7 @@ export default function HeroSection() {
     </div>
   );
 
-  // Nếu chỉ có 1 hình thì ko cần giao diện Swipe
+  // Náº¿u chá»‰ cÃ³ 1 hÃ¬nh thÃ¬ ko cáº§n giao diá»‡n Swipe
   if (heroImages.length === 1) {
     return (
       <section className="relative w-full bg-white overflow-hidden flex items-center justify-center">
@@ -176,7 +176,7 @@ export default function HeroSection() {
     );
   }
 
-  // Giao diện Swipe (Carousel) cho nhiều hình
+  // Giao diá»‡n Swipe (Carousel) cho nhiá»u hÃ¬nh
   return (
     <section className="relative w-full bg-white overflow-hidden flex items-center justify-center group">
       
@@ -206,7 +206,7 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Navigation Arrows (hiện khi hover trên desktop) */}
+      {/* Navigation Arrows (hiá»‡n khi hover trÃªn desktop) */}
       <button 
         onClick={scrollPrev} 
         className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white/70 hover:bg-white text-gray-800 rounded-full shadow-lg transition-all z-10 backdrop-blur-sm opacity-0 group-hover:opacity-100 focus:opacity-100"

@@ -32,7 +32,7 @@ export default function ProductsPage() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+        const base = process.env.NEXT_PUBLIC_API_URL;
         const res = await fetch(`${base}/categories`);
         if (!res.ok) throw new Error('Failed to load categories');
         const data: CategoriesResponse = await res.json();

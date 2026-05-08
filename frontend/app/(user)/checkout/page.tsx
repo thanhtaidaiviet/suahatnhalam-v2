@@ -3,7 +3,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/cart';
+import { cartApi } from '@/lib/api/cart-api';
 import { orderApi } from '@/lib/api/order-api';
+import { getGuestUserId } from '@/lib/utils/guest-user';
+import { buildGuestOrderItems } from '@/lib/utils/order-payload';
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -23,8 +26,8 @@ export default function CheckoutPage() {
   });
 
   const total = getTotal();
-  const tax = total * 0.08;
-  const shipping = 10;
+  const tax = 0;
+  const shipping = 0;
   const finalTotal = total + tax + shipping;
 
   if (items.length === 0) {
@@ -49,10 +52,16 @@ export default function CheckoutPage() {
     setLoading(true);
 
     try {
+      const userId = getGuestUserId();
+      const cartItems = buildGuestOrderItems(items);
+      const { data: guestCart } = await cartApi.build({ userId, items: cartItems });
+
       const orderData = {
-        items: items.map((item) => ({
-          productId: item.product._id,
+        userId,
+        items: guestCart.items.map((item) => ({
+          productId: item.productId,
           quantity: item.quantity,
+          priceAtTime: item.priceAtTime,
         })),
         shippingAddress: {
           fullName: formData.fullName,
@@ -67,12 +76,13 @@ export default function CheckoutPage() {
         notes: formData.notes,
       };
 
-      const { data: order } = await orderApi.createGuest(orderData);
-      
+      const { data: order } = await orderApi.create(orderData);
+      const orderId = (order as any).id || (order as any)._id;
+
       clearCart();
-      router.push(`/orders/${(order as any).id || (order as any)._id}`);
+      router.push(`/checkout/success?orderId=${orderId}`);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Tạo đơn hàng thất bại. Vui lòng thử lại.');
+      setError(err.response?.data?.message || err?.message || 'Tạo đơn hàng thất bại. Vui lòng thử lại.');
       console.error(err);
     } finally {
       setLoading(false);
@@ -256,18 +266,6 @@ export default function CheckoutPage() {
 
           {/* Totals */}
           <div className="space-y-4 mb-6">
-            <div className="flex justify-between">
-              <span className="text-gray-600">Tạm tính</span>
-              <span>${total.toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-600">Thuế (8%)</span>
-              <span>${tax.toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-600">Phí vận chuyển</span>
-              <span>${shipping.toFixed(2)}</span>
-            </div>
             <div className="border-t pt-4 flex justify-between text-lg font-bold">
               <span>Tổng cộng</span>
               <span>${finalTotal.toFixed(2)}</span>

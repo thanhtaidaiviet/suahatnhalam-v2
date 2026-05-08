@@ -39,10 +39,14 @@ services:
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/ecommerce
       JWT_SECRET: dev_jwt_secret_key
       JWT_EXPIRATION: 7d
-      CORS_ORIGIN: http://localhost:3000
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_dummy}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_test_dummy}
       REDIS_URL: redis://redis:6379
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID}
+      CLOUDFLARE_R2_ACCESS_KEY_ID: ${CLOUDFLARE_R2_ACCESS_KEY_ID}
+      CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${CLOUDFLARE_R2_SECRET_ACCESS_KEY}
+      CLOUDFLARE_R2_BUCKET_NAME: ${CLOUDFLARE_R2_BUCKET_NAME}
+      CLOUDFLARE_CDN_URL: ${CLOUDFLARE_CDN_URL}
     depends_on:
       - postgres
       - redis
@@ -55,6 +59,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3001
+        NEXT_PUBLIC_APP_NAME: E-Commerce Platform
     container_name: ecommerce-frontend
     ports:
       - '3000:3000'

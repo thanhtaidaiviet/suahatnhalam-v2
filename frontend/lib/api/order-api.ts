@@ -2,11 +2,11 @@ import { apiClient } from './client';
 import { Order } from '@/types';
 
 export const orderApi = {
-  createGuest: (data: any) =>
-    apiClient.post<Order>('/orders/guest', data),
-
   create: (data: any) =>
-    apiClient.post<Order>('/orders', data),
+    apiClient.post<Order>('/checkout', data),
+
+  createGuest: (data: any) =>
+    apiClient.post<Order>('/checkout', data),
 
   getAll: (skip = 0, limit = 10) =>
     apiClient.get<{ data: Order[]; total: number }>('/orders', {

@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+﻿const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 console.log('[cms-api] API_BASE_URL:', API_BASE_URL);
 
@@ -61,16 +61,16 @@ export const heroImagesApi = {
 
   async getActive(): Promise<HeroImage[]> {
     const url = `${API_BASE_URL}/api/hero-images/active`;
-    console.log('[cms-api] 🔄 GET', url);
+    console.log('[cms-api] ðŸ”„ GET', url);
     const res = await fetch(url);
-    console.log('[cms-api] 📡 Response status:', res.status, res.statusText);
+    console.log('[cms-api] ðŸ“¡ Response status:', res.status, res.statusText);
     if (!res.ok) {
       const errorText = await res.text();
-      console.error('[cms-api] ❌ Error response:', errorText);
+      console.error('[cms-api] âŒ Error response:', errorText);
       throw new Error(`Failed to fetch active hero images: ${res.status} ${res.statusText}`);
     }
     const data = await res.json();
-    console.log('[cms-api] ✅ Response data:', data);
+    console.log('[cms-api] âœ… Response data:', data);
     return data;
   },
 
@@ -186,7 +186,7 @@ export const reviewsApi = {
   },
 };
 
-// Products API (sử dụng existing)
+// Products API (sá»­ dá»¥ng existing)
 export const productsApi = {
   async getAll(limit = 20): Promise<Product[]> {
     const res = await fetch(`${API_BASE_URL}/api/products?limit=${limit}`);

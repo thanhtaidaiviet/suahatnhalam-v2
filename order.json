@@ -1,0 +1,6 @@
+﻿{
+  "items": [{"productId": "550e8400-e29b-41d4-a716-446655440000", "quantity": 1}],
+  "shippingAddress": {"fullName": "test", "phone": "test", "street": "123"},
+  "notes": "123",
+  "paymentMethod": "cod"
+}

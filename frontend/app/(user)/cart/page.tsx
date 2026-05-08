@@ -6,6 +6,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
+import { cartApi } from '@/lib/api/cart-api';
+import { orderApi } from '@/lib/api/order-api';
+import { getGuestUserId } from '@/lib/utils/guest-user';
+import { buildGuestOrderItems } from '@/lib/utils/order-payload';
 
 function LeafIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -27,19 +32,21 @@ function LeafIcon(props: React.SVGProps<SVGSVGElement>) {
 }
 
 export default function CartPage() {
-  const { items, updateQuantity, removeItem, getTotal } = useCartStore();
+  const { items, updateQuantity, removeItem, getTotal, clearCart } = useCartStore();
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
     address: '',
     note: '',
-    paymentMethod: 'bank_transfer'
+    paymentMethod: 'cod',
   });
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const total = getTotal();
 
-  const handleCheckout = (e: React.FormEvent) => {
+  const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -49,15 +56,41 @@ export default function CartPage() {
       return;
     }
 
-    if (formData.paymentMethod === 'bank_transfer') {
-      toast(
-        `Vui lòng chuyển khoản ${formatVnd(total)}. Nội dung: THANHTOAN ${formData.phone}`,
-        { duration: 8000 }
-      );
-    }
+    setIsLoading(true);
+    try {
+      const userId = getGuestUserId();
+      const cartItems = buildGuestOrderItems(items);
+      const { data: guestCart } = await cartApi.build({ userId, items: cartItems });
 
-    // Xử lý gửi API đặt hàng ở đây (Guest Checkout)
-    toast.success('Đặt hàng thành công! Đơn hàng của bạn sẽ sớm được xử lý.');
+      const orderData = {
+        userId,
+        items: guestCart.items.map((item) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+          priceAtTime: item.priceAtTime,
+        })),
+        shippingAddress: {
+          fullName: formData.name,
+          phone: formData.phone,
+          street: formData.address,
+        },
+        notes: formData.note,
+        paymentMethod: formData.paymentMethod,
+      };
+
+      const { data: order } = await orderApi.create(orderData);
+      const orderId = (order as any).id || (order as any)._id;
+
+      toast.success('Đặt hàng thành công! Đơn hàng của bạn sẽ sớm được xử lý.');
+      clearCart();
+      router.push(`/checkout/success?orderId=${orderId}`);
+    } catch (err: any) {
+      console.error(err);
+      setError(err?.response?.data?.message || err?.message || 'Tạo đơn hàng thất bại. Vui lòng thử lại.');
+      toast.error('Đặt hàng thất bại. Vui lòng thử lại.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -265,33 +298,37 @@ export default function CartPage() {
                 <div className="mt-4">
                   <label className="block text-sm text-[color:var(--text-muted)] mb-2 font-semibold">Phương thức thanh toán *</label>
                   <div className="space-y-3">
-                    <label className="flex items-center gap-3 p-3 border border-[color:var(--border)] rounded-2xl cursor-pointer hover:bg-white transition-colors bg-white/60">
-                      <input 
-                        type="radio" 
-                        name="paymentMethod" 
-                        value="cod"
-                        checked={formData.paymentMethod === 'cod'}
-                        onChange={(e) => setFormData({...formData, paymentMethod: e.target.value})}
-                        className="w-4 h-4 text-[color:var(--primary)] focus:ring-[color:var(--primary)]"
-                      />
-                      <div>
-                        <span className="block text-[color:var(--text)] font-semibold">Thanh toán khi nhận hàng (COD)</span>
-                        <span className="block text-sm text-[color:var(--text-muted)]">Thanh toán tiền mặt cho shipper.</span>
+                    <label className={`block rounded-2xl border ${formData.paymentMethod === 'cod' ? 'border-[color:var(--primary)] bg-[color:var(--primary)]/5' : 'border-[color:var(--border)] bg-white/60'} p-4 cursor-pointer transition-colors`}>
+                      <div className="flex items-center gap-3">
+                        <input 
+                          type="radio" 
+                          name="paymentMethod" 
+                          value="cod"
+                          checked={formData.paymentMethod === 'cod'}
+                          onChange={(e) => setFormData({...formData, paymentMethod: e.target.value})}
+                          className="w-5 h-5 text-[color:var(--primary)] focus:ring-[color:var(--primary)]"
+                        />
+                        <div>
+                          <span className="block text-[color:var(--text)] font-semibold">Thanh toán khi nhận hàng (COD)</span>
+                          <span className="block text-sm text-[color:var(--text-muted)] mt-1">Giao hàng và thu tiền tận nơi.</span>
+                        </div>
                       </div>
                     </label>
-                    
-                    <label className="flex items-center gap-3 p-3 border border-[color:var(--border)] rounded-2xl cursor-pointer hover:bg-white transition-colors bg-white/60">
-                      <input 
-                        type="radio" 
-                        name="paymentMethod" 
-                        value="bank_transfer"
-                        checked={formData.paymentMethod === 'bank_transfer'}
-                        onChange={(e) => setFormData({...formData, paymentMethod: e.target.value})}
-                        className="w-4 h-4 text-[color:var(--primary)] focus:ring-[color:var(--primary)]"
-                      />
-                      <div>
-                        <span className="block text-[color:var(--text)] font-semibold">Chuyển khoản ngân hàng</span>
-                        <span className="block text-sm text-[color:var(--text-muted)]">Quét mã QR hoặc chuyển khoản thủ công.</span>
+
+                    <label className={`block rounded-2xl border ${formData.paymentMethod === 'bank_transfer' ? 'border-[color:var(--primary)] bg-[color:var(--primary)]/5' : 'border-[color:var(--border)] bg-white/60'} p-4 cursor-pointer transition-colors`}>
+                      <div className="flex items-center gap-3">
+                        <input 
+                          type="radio" 
+                          name="paymentMethod" 
+                          value="bank_transfer"
+                          checked={formData.paymentMethod === 'bank_transfer'}
+                          onChange={(e) => setFormData({...formData, paymentMethod: e.target.value})}
+                          className="w-5 h-5 text-[color:var(--primary)] focus:ring-[color:var(--primary)]"
+                        />
+                        <div>
+                          <span className="block text-[color:var(--text)] font-semibold">Chuyển khoản (Bank Transfer)</span>
+                          <span className="block text-sm text-[color:var(--text-muted)] mt-1">Tài khoản ngân hàng sẽ được hiển thị sau khi đặt.</span>
+                        </div>
                       </div>
                     </label>
                   </div>
@@ -314,10 +351,17 @@ export default function CartPage() {
                   </div>
                   <button 
                     type="submit" 
-                    disabled={items.length === 0}
-                    className="w-full rounded-full bg-[color:var(--primary)] hover:bg-[color:var(--primary-hover)] disabled:bg-[color:var(--border)] disabled:cursor-not-allowed text-[color:var(--bg)] font-semibold py-4 transition-colors shadow-[0_18px_45px_-28px_rgba(125,125,35,0.55)]"
+                    disabled={items.length === 0 || isLoading}
+                    className="w-full rounded-full bg-[color:var(--primary)] hover:bg-[color:var(--primary-hover)] disabled:bg-[color:var(--border)] disabled:cursor-not-allowed text-[color:var(--bg)] font-semibold py-4 transition-colors shadow-[0_18px_45px_-28px_rgba(125,125,35,0.55)] flex justify-center items-center gap-2"
                   >
-                    Đặt Hàng Ngay
+                    {isLoading ? (
+                      <>
+                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                        Đang xử lý...
+                      </>
+                    ) : (
+                      'Đặt Hàng Ngay'
+                    )}
                   </button>
                   <p className="mt-3 text-xs text-[color:var(--text-muted)]">
                     Bằng việc đặt hàng, bạn đồng ý để shop liên hệ xác nhận qua số điện thoại đã cung cấp.

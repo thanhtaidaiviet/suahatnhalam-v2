@@ -80,7 +80,8 @@ export default function ProductManager() {
 
   const loadCategories = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/categories`);
+      const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+      const response = await fetch(`${API_BASE_URL}/categories`);
       const data = await response.json();
       const list: Category[] = Array.isArray(data) ? data : data.data || [];
       setCategories(list);

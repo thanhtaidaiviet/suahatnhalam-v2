@@ -13,7 +13,7 @@ export class Cart {
   id!: string;
 
   @Index({ unique: true })
-  @Column({ type: 'uuid' })
+  @Column({ type: 'text' })
   userId!: string;
 
   @Column({ type: 'jsonb', default: () => "'[]'::jsonb" })

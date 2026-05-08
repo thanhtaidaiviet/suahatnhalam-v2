@@ -23,11 +23,12 @@ export const useCartStore = create<CartState>()(
       items: [],
       addItem: (product: Product, quantity: number) =>
         set((state) => {
-          const existing = state.items.find((i) => i.product._id === product._id);
+          const productId = product.id || product._id;
+          const existing = state.items.find((i) => (i.product.id || i.product._id) === productId);
           if (existing) {
             return {
               items: state.items.map((i) =>
-                i.product._id === product._id
+                (i.product.id || i.product._id) === productId
                   ? { ...i, quantity: i.quantity + quantity }
                   : i
               ),
@@ -39,18 +40,18 @@ export const useCartStore = create<CartState>()(
         }),
       removeItem: (productId: string) =>
         set((state) => ({
-          items: state.items.filter((i) => i.product._id !== productId),
+          items: state.items.filter((i) => (i.product.id || i.product._id) !== productId),
         })),
       updateQuantity: (productId: string, quantity: number) =>
         set((state) => {
           if (quantity <= 0) {
             return {
-              items: state.items.filter((i) => i.product._id !== productId),
+              items: state.items.filter((i) => (i.product.id || i.product._id) !== productId),
             };
           }
           return {
             items: state.items.map((i) =>
-              i.product._id === productId ? { ...i, quantity } : i
+              (i.product.id || i.product._id) === productId ? { ...i, quantity } : i
             ),
           };
         }),

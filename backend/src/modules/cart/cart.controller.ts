@@ -2,8 +2,9 @@ import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards, HttpCode } 
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtGuard } from '../auth/guards/jwt.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import { CartService } from './cart.service';
-import { AddToCartDto, UpdateCartItemDto } from './dto/cart.dto';
+import { AddToCartDto, BuildCartDto, UpdateCartItemDto } from './dto/cart.dto';
 
 @ApiTags('Cart')
 @ApiBearerAuth()
@@ -11,6 +12,12 @@ import { AddToCartDto, UpdateCartItemDto } from './dto/cart.dto';
 @Controller('cart')
 export class CartController {
   constructor(private readonly cartService: CartService) {}
+
+  @Public()
+  @Post()
+  async buildCart(@Body() buildCartDto: BuildCartDto) {
+    return this.cartService.buildCart(buildCartDto);
+  }
 
   @Get()
   async getCart(@CurrentUser() user: any) {
