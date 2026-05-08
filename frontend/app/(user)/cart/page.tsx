@@ -146,13 +146,13 @@ export default function CartPage() {
                 <div className="space-y-4">
                   {items.map((item) => {
                     const lineTotal = item.product.price * item.quantity;
-                    const productHref = `/products/${item.product.slug || item.product._id}`;
+                    const productHref = `/products/${item.product.slug || item.product.id || item.product._id}`;
                     const imageSrc =
                       item.product.images?.[0]?.url || item.product.image || '/placeholder-product.png';
 
                     return (
                       <div
-                        key={item.product._id}
+                        key={item.product.id || item.product._id}
                         className="group rounded-3xl border border-[color:var(--border)]/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.95),rgba(255,255,255,0.78))] p-4 sm:p-5 transition-shadow hover:shadow-[0_20px_50px_-35px_rgba(31,31,22,0.35)]"
                       >
                         <div className="flex items-start gap-4">
@@ -178,7 +178,7 @@ export default function CartPage() {
                               </div>
                               <button
                                 type="button"
-                                onClick={() => removeItem(item.product._id)}
+                                onClick={() => removeItem(item.product.id || item.product._id)}
                                 className="inline-flex items-center rounded-full border border-[color:var(--border)] bg-white/70 px-3 py-1.5 text-sm font-semibold text-[color:var(--text-muted)] hover:text-red-700 hover:border-red-200 hover:bg-red-50 transition-colors"
                                 aria-label={`Xóa ${item.product.name} khỏi giỏ`}
                               >
@@ -191,7 +191,7 @@ export default function CartPage() {
                                 <div className="inline-flex items-center gap-1 rounded-full border border-[color:var(--border)] bg-white/70 p-1">
                                   <button
                                     type="button"
-                                    onClick={() => updateQuantity(item.product._id, Math.max(1, item.quantity - 1))}
+                                    onClick={() => updateQuantity(item.product.id || item.product._id, Math.max(1, item.quantity - 1))}
                                     className="h-9 w-9 rounded-full grid place-items-center text-[color:var(--text)] hover:bg-[color:var(--surface)] transition-colors"
                                     aria-label="Giảm số lượng"
                                   >
@@ -202,7 +202,7 @@ export default function CartPage() {
                                   </span>
                                   <button
                                     type="button"
-                                    onClick={() => updateQuantity(item.product._id, item.quantity + 1)}
+                                    onClick={() => updateQuantity(item.product.id || item.product._id, item.quantity + 1)}
                                     className="h-9 w-9 rounded-full grid place-items-center text-[color:var(--text)] hover:bg-[color:var(--surface)] transition-colors"
                                     aria-label="Tăng số lượng"
                                   >

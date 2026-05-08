@@ -17,18 +17,22 @@ interface CartState {
   getItemsCount: () => number;
 }
 
+function getProductId(product: Product): string {
+  return product.id || product._id || '';
+}
+
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
       addItem: (product: Product, quantity: number) =>
         set((state) => {
-          const productId = product.id || product._id;
-          const existing = state.items.find((i) => (i.product.id || i.product._id) === productId);
+          const productId = getProductId(product);
+          const existing = state.items.find((i) => getProductId(i.product) === productId);
           if (existing) {
             return {
               items: state.items.map((i) =>
-                (i.product.id || i.product._id) === productId
+                getProductId(i.product) === productId
                   ? { ...i, quantity: i.quantity + quantity }
                   : i
               ),
@@ -40,18 +44,18 @@ export const useCartStore = create<CartState>()(
         }),
       removeItem: (productId: string) =>
         set((state) => ({
-          items: state.items.filter((i) => (i.product.id || i.product._id) !== productId),
+          items: state.items.filter((i) => getProductId(i.product) !== productId),
         })),
       updateQuantity: (productId: string, quantity: number) =>
         set((state) => {
           if (quantity <= 0) {
             return {
-              items: state.items.filter((i) => (i.product.id || i.product._id) !== productId),
+              items: state.items.filter((i) => getProductId(i.product) !== productId),
             };
           }
           return {
             items: state.items.map((i) =>
-              (i.product.id || i.product._id) === productId ? { ...i, quantity } : i
+              getProductId(i.product) === productId ? { ...i, quantity } : i
             ),
           };
         }),
