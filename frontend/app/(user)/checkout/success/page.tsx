@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { orderApi } from '@/lib/api/order-api';
@@ -22,7 +22,7 @@ function CheckBadgeIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-export default function CheckoutSuccessPage() {
+function CheckoutSuccessContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get('orderId');
   const [order, setOrder] = useState<Order | null>(null);
@@ -213,5 +213,23 @@ export default function CheckoutSuccessPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function LoadingFallback() {
+  return (
+    <div className="min-h-screen px-4 py-16 bg-[radial-gradient(1000px_520px_at_15%_0%,color-mix(in_srgb,var(--primary-soft)_70%,white)_0%,transparent_60%),radial-gradient(900px_500px_at_90%_12%,color-mix(in_srgb,var(--accent-sage)_20%,white)_0%,transparent_56%)]">
+      <div className="mx-auto max-w-3xl rounded-[32px] border border-white/50 bg-white/80 p-8 text-center shadow-[0_24px_70px_-38px_rgba(31,31,22,0.35)] backdrop-blur-md sm:p-10">
+        <p className="text-[color:var(--text-muted)]">Đang tải thông tin đơn hàng...</p>
+      </div>
+    </div>
+  );
+}
+
+export default function CheckoutSuccessPage() {
+  return (
+    <Suspense fallback={<LoadingFallback />}>
+      <CheckoutSuccessContent />
+    </Suspense>
   );
 }
