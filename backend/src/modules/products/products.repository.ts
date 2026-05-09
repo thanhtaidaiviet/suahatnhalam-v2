@@ -8,13 +8,26 @@ import { CreateProductDto, UpdateProductDto, FilterProductsDto } from './dto/pro
 export class ProductsRepository {
   constructor(@InjectRepository(Product) private productsRepo: Repository<Product>) {}
 
+  private isLikelyBrokenText(value: string): boolean {
+    const text = value.trim();
+    if (!text) return false;
+
+    // Common mojibake/replacement patterns seen in previously imported Vietnamese text.
+    return (
+      text.includes('�') ||
+      text.includes('???') ||
+      /(?:Ã.|á»|Ä.|Æ.)/.test(text)
+    );
+  }
+
   private isUuid(value: string): boolean {
     // Accept only RFC4122 v1-v5 UUIDs (TypeORM will pass through to Postgres uuid type)
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
   }
 
-  private normalizeImages(input: unknown): Array<{ url: string; alt?: string }> {
+  private normalizeImages(input: unknown, fallbackAlt?: string): Array<{ url: string; alt?: string }> {
     const out: Array<{ url: string; alt?: string }> = [];
+    const normalizedFallbackAlt = typeof fallbackAlt === 'string' ? fallbackAlt.trim() : '';
 
     const walk = (v: unknown) => {
       if (Array.isArray(v)) {
@@ -32,9 +45,14 @@ export class ProductsRepository {
         const maybeUrl = (v as any).url ?? (v as any).cdnUrl ?? (v as any).src;
         const maybeAlt = (v as any).alt;
         if (typeof maybeUrl === 'string' && maybeUrl.trim()) {
+          const normalizedAlt =
+            typeof maybeAlt === 'string' && maybeAlt.trim() && !this.isLikelyBrokenText(maybeAlt)
+              ? maybeAlt.trim()
+              : normalizedFallbackAlt || undefined;
+
           out.push({
             url: maybeUrl.trim(),
-            ...(typeof maybeAlt === 'string' && maybeAlt.trim() ? { alt: maybeAlt.trim() } : {}),
+            ...(normalizedAlt ? { alt: normalizedAlt } : {}),
           });
         }
       }
@@ -46,14 +64,14 @@ export class ProductsRepository {
 
   private normalizeProductMediaShape(product: any) {
     // Normalize `images` first
-    product.images = this.normalizeImages(product.images);
+    product.images = this.normalizeImages(product.images, product?.name);
 
     // Backward compatibility:
     // - some older payloads used a single `image` string field
     // - some UI code still expects `image` to exist
     const legacyImage = typeof product.image === 'string' ? product.image.trim() : '';
     if (product.images.length === 0 && legacyImage) {
-      product.images = [{ url: legacyImage }];
+      product.images = [{ url: legacyImage, ...(product?.name ? { alt: product.name } : {}) }];
     }
 
     // More backward compatibility:
@@ -70,7 +88,7 @@ export class ProductsRepository {
         attrs.coverImage,
         attrs.coverImageUrl,
       ];
-      const normalizedFromAttrs = this.normalizeImages(candidates);
+      const normalizedFromAttrs = this.normalizeImages(candidates, product?.name);
       if (normalizedFromAttrs.length > 0) {
         product.images = normalizedFromAttrs;
       }
@@ -99,7 +117,7 @@ export class ProductsRepository {
   async create(createDto: CreateProductDto): Promise<Product> {
     const slug = this.generateSlug(createDto.name) + '-' + Date.now().toString().slice(-4);
     const product = this.productsRepo.create();
-    const images = this.normalizeImages((createDto as any).images);
+    const images = this.normalizeImages((createDto as any).images, createDto.name);
     Object.assign(product, createDto, { slug, images });
     return this.productsRepo.save(product);
   }
@@ -162,7 +180,7 @@ export class ProductsRepository {
     if (!product) throw new NotFoundException('Product not found');
     const patch: any = { ...updateDto };
     if ('images' in patch) {
-      patch.images = this.normalizeImages(patch.images);
+      patch.images = this.normalizeImages(patch.images, patch.name ?? product.name);
     }
     Object.assign(product, patch);
     return this.productsRepo.save(product);
