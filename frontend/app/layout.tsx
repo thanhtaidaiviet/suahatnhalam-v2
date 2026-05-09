@@ -1,19 +1,28 @@
 import type { Metadata } from "next";
-import { Inter, Phudu } from "next/font/google";
+import { Inter, Phudu, Outfit } from "next/font/google";
 import "./globals.css";
 import Layout from "@/components/layout/Layout";
 import ToastProvider from "@/components/common/ToastProvider";
 
 const fontSecondary = Inter({
-  subsets: ["latin", "vietnamese"],
+  subsets: ["latin", "latin-ext", "vietnamese"],
   variable: "--font-secondary",
   display: "swap",
+  preload: true,
 });
 
 const fontPrimary = Phudu({
-  subsets: ["latin", "vietnamese"],
+  subsets: ["latin", "latin-ext", "vietnamese"],
   variable: "--font-primary",
   display: "swap",
+  preload: true,
+});
+
+const fontFallback = Outfit({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-fallback",
+  display: "swap",
+  preload: true,
 });
 
 export const metadata: Metadata = {
@@ -27,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi" className={`${fontPrimary.variable} ${fontSecondary.variable}`}>
+    <html lang="vi" className={`${fontPrimary.variable} ${fontSecondary.variable} ${fontFallback.variable}`}>
       <body className="font-secondary">
         <ToastProvider />
         <Layout>

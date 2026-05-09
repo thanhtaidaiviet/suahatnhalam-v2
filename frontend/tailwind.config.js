@@ -6,11 +6,12 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        primary: ["var(--font-primary)", "ui-serif", "Georgia", "serif"],
-        secondary: ["var(--font-secondary)", "ui-sans-serif", "system-ui", "sans-serif"],
+        primary: ["var(--font-primary)", "var(--font-fallback)", "ui-serif", "Georgia", "serif"],
+        secondary: ["var(--font-secondary)", "var(--font-fallback)", "ui-sans-serif", "system-ui", "sans-serif"],
+        fallback: ["var(--font-fallback)", "ui-sans-serif", "system-ui", "sans-serif"],
         // Map Tailwind defaults to our tokens for convenience
-        serif: ["var(--font-primary)", "ui-serif", "Georgia", "serif"],
-        sans: ["var(--font-secondary)", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["var(--font-primary)", "var(--font-fallback)", "ui-serif", "Georgia", "serif"],
+        sans: ["var(--font-secondary)", "var(--font-fallback)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       colors: {
         // Theme tokens are defined as CSS variables in `app/globals.css`

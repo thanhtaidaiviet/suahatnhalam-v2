@@ -5,6 +5,9 @@
 /* Smooth scrolling */
 html {
   scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Theme tokens */
@@ -31,7 +34,7 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-secondary), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-secondary), "Segoe UI", "Noto Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Custom animations */

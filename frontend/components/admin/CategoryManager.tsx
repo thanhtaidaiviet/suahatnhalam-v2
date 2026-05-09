@@ -3,7 +3,7 @@
 /**
  * Admin Panel - Category Manager
  *
- * Quáº£n lÃ½ danh má»¥c sáº£n pháº©m: thÃªm/sá»­a/xÃ³a
+ * Quản lý danh mục sản phẩm: thêm/sửa/xóa
  */
 
 import React, { useEffect, useState } from 'react';
@@ -53,7 +53,7 @@ export default function CategoryManager() {
       setCategories(list);
     } catch (err) {
       console.error('Failed to load categories:', err);
-      error('KhÃ´ng thá»ƒ táº£i danh má»¥c.');
+      error('Không thể tải danh mục.');
     } finally {
       setLoading(false);
     }
@@ -77,25 +77,25 @@ export default function CategoryManager() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Báº¡n cháº¯c cháº¯n muá»‘n xÃ³a danh má»¥c nÃ y?')) return;
+    if (!confirm('Bạn chắc chắn muốn xóa danh mục này?')) return;
     try {
       const res = await fetch(`${API_BASE_URL}/categories/${id}`, {
         method: 'DELETE',
         headers: authHeaders(),
       });
       if (!res.ok) throw new Error('Delete failed');
-      success('XÃ³a danh má»¥c thÃ nh cÃ´ng!');
+      success('Xóa danh mục thành công!');
       await loadCategories();
     } catch (err) {
       console.error('Delete category error:', err);
-      error('XÃ³a danh má»¥c tháº¥t báº¡i.');
+      error('Xóa danh mục thất bại.');
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) {
-      error('Vui lÃ²ng nháº­p tÃªn danh má»¥c.');
+      error('Vui lòng nhập tên danh mục.');
       return;
     }
 
@@ -113,7 +113,7 @@ export default function CategoryManager() {
           body: JSON.stringify(payload),
         });
         if (!res.ok) throw new Error('Update failed');
-        success('Cáº­p nháº­t danh má»¥c thÃ nh cÃ´ng!');
+        success('Cập nhật danh mục thành công!');
       } else {
         const res = await fetch(`${API_BASE_URL}/categories`, {
           method: 'POST',
@@ -121,14 +121,14 @@ export default function CategoryManager() {
           body: JSON.stringify(payload),
         });
         if (!res.ok) throw new Error('Create failed');
-        success('ThÃªm danh má»¥c thÃ nh cÃ´ng!');
+        success('Thêm danh mục thành công!');
       }
 
       handleReset();
       await loadCategories();
     } catch (err) {
       console.error('Save category error:', err);
-      error(err instanceof Error ? err.message : 'CÃ³ lá»—i xáº£y ra, vui lÃ²ng thá»­ láº¡i.');
+      error(err instanceof Error ? err.message : 'Có lỗi xảy ra, vui lòng thử lại.');
     } finally {
       setSaving(false);
     }
@@ -138,29 +138,29 @@ export default function CategoryManager() {
     <div className="w-full space-y-8">
       <div className="bg-white rounded-lg shadow-md p-6">
         <h3 className="text-xl font-semibold mb-4">
-          {editingId ? 'âœï¸ Chá»‰nh Sá»­a Danh Má»¥c' : 'âž• ThÃªm Danh Má»¥c'}
+          {editingId ? 'Chỉnh Sửa Danh Mục' : 'Thêm Danh Mục'}
         </h3>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium mb-1">TÃªn danh má»¥c *</label>
+              <label className="block text-sm font-medium mb-1">Tên danh mục *</label>
               <input
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
-                placeholder="VD: Sá»¯a háº¡t / Sá»¯a chua"
+                placeholder="VD: Sữa hạt / Sữa chua"
                 className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                 required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">MÃ´ táº£</label>
+              <label className="block text-sm font-medium mb-1">Mô tả</label>
               <input
                 type="text"
                 value={formData.description}
                 onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
-                placeholder="MÃ´ táº£ ngáº¯n..."
+                placeholder="Mô tả ngắn..."
                 className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -172,7 +172,7 @@ export default function CategoryManager() {
               disabled={saving}
               className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
             >
-              {saving ? 'â³ Äang lÆ°u...' : editingId ? 'ðŸ’¾ Cáº­p nháº­t' : 'âž• ThÃªm má»›i'}
+              {saving ? 'Đang lưu...' : editingId ? 'Cập nhật' : 'Thêm mới'}
             </button>
             {editingId && (
               <button
@@ -180,7 +180,7 @@ export default function CategoryManager() {
                 onClick={handleReset}
                 className="px-6 py-2 bg-gray-400 text-white rounded hover:bg-gray-500"
               >
-                âœ• Há»§y
+                Hủy
               </button>
             )}
           </div>
@@ -188,12 +188,12 @@ export default function CategoryManager() {
       </div>
 
       <div className="bg-white rounded-lg shadow-md p-6">
-        <h3 className="text-xl font-semibold mb-4">ðŸ“‹ Danh sÃ¡ch danh má»¥c</h3>
+        <h3 className="text-xl font-semibold mb-4">Danh sách danh mục</h3>
 
         {loading ? (
-          <p className="text-center text-gray-500">â³ Äang táº£i...</p>
+          <p className="text-center text-gray-500">Đang tải...</p>
         ) : categories.length === 0 ? (
-          <p className="text-center text-gray-500">ChÆ°a cÃ³ danh má»¥c nÃ o</p>
+          <p className="text-center text-gray-500">Chưa có danh mục nào</p>
         ) : (
           <div className="space-y-3">
             {categories.map((c) => {
@@ -208,7 +208,7 @@ export default function CategoryManager() {
                     {c.description ? (
                       <div className="text-sm text-gray-600 line-clamp-2">{c.description}</div>
                     ) : (
-                      <div className="text-sm text-gray-400">(ChÆ°a cÃ³ mÃ´ táº£)</div>
+                      <div className="text-sm text-gray-400">(Chưa có mô tả)</div>
                     )}
                     {c.slug ? (
                       <div className="text-xs text-gray-400 mt-1">Slug: {c.slug}</div>
@@ -220,14 +220,14 @@ export default function CategoryManager() {
                       onClick={() => handleEdit(c)}
                       className="px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600"
                     >
-                      âœï¸ Sá»­a
+                      Sửa
                     </button>
                     <button
                       onClick={() => id && handleDelete(id)}
                       disabled={!id}
                       className="px-3 py-1 bg-red-500 text-white text-sm rounded hover:bg-red-600 disabled:opacity-50"
                     >
-                      ðŸ—‘ï¸ XÃ³a
+                      Xóa
                     </button>
                   </div>
                 </div>

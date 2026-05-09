@@ -68,19 +68,19 @@ export function AdminSettings() {
       });
 
       if (res.ok) {
-        success('Cáº­p nháº­t quyá»n thÃ nh cÃ´ng!');
+        success('Cập nhật quyền thành công!');
         setModifiedRoles((prev) => {
           const next = { ...prev };
           delete next[userId];
           return next;
         });
-        fetchAdmins(); // Refresh thay vÃ¬ reload
+        fetchAdmins(); // Refresh thay vì reload
       } else {
         const data = await res.json();
-        error(data.message || 'Cáº­p nháº­t quyá»n tháº¥t báº¡i.');
+        error(data.message || 'Cập nhật quyền thất bại.');
       }
     } catch (err) {
-      error('Lá»—i há»‡ thá»‘ng. Thá»­ láº¡i sau.');
+      error('Lỗi hệ thống. Thử lại sau.');
     }
   };
 
@@ -107,15 +107,15 @@ export function AdminSettings() {
       });
 
       if (res.ok) {
-        success('Äá»•i máº­t kháº©u thÃ nh cÃ´ng!');
+        success('Đổi mật khẩu thành công!');
         setCurrentPassword('');
         setNewPassword('');
       } else {
         const data = await res.json();
-        error(data.message || 'Äá»•i máº­t kháº©u tháº¥t báº¡i. Máº­t kháº©u hiá»‡n táº¡i cÃ³ thá»ƒ sai.');
+        error(data.message || 'Đổi mật khẩu thất bại. Mật khẩu hiện tại có thể sai.');
       }
     } catch(err) {
-      error('Lá»—i há»‡ thá»‘ng. Thá»­ láº¡i sau.');
+      error('Lỗi hệ thống. Thử lại sau.');
     } finally {
       setCPasswordLoading(false);
     }
@@ -141,7 +141,7 @@ export function AdminSettings() {
       });
 
       if (res.ok) {
-        success('Táº¡o tÃ i khoáº£n thÃ nh cÃ´ng!');
+        success('Tạo tài khoản thành công!');
         setNewAdminEmail('');
         setNewAdminPassword('');
         setNewAdminName('');
@@ -149,10 +149,10 @@ export function AdminSettings() {
         fetchAdmins(); // refresh list
       } else {
         const data = await res.json();
-        error(Array.isArray(data.message) ? data.message[0] : (data.message || 'Táº¡o tháº¥t báº¡i. Email cÃ³ thá»ƒ Ä‘Ã£ tá»“n táº¡i.'));
+        error(Array.isArray(data.message) ? data.message[0] : (data.message || 'Tạo thất bại. Email có thể đã tồn tại.'));
       }
     } catch(err) {
-      error('Lá»—i há»‡ thá»‘ng. Thá»­ láº¡i sau.');
+      error('Lỗi hệ thống. Thử lại sau.');
     } finally {
       setCAdminLoading(false);
     }
@@ -167,12 +167,12 @@ export function AdminSettings() {
             <div className="p-2 bg-pink-50 rounded-lg text-pink-600">
               <Shield className="w-5 h-5" />
             </div>
-            <h2 className="text-xl font-semibold text-gray-800">Äá»•i máº­t kháº©u</h2>
+            <h2 className="text-xl font-semibold text-gray-800">Đổi mật khẩu</h2>
           </div>
 
           <form onSubmit={handleChangePassword} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Máº­t kháº©u hiá»‡n táº¡i</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Mật khẩu hiện tại</label>
               <input
                 type="password"
                 value={currentPassword}
@@ -182,7 +182,7 @@ export function AdminSettings() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Máº­t kháº©u má»›i</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Mật khẩu mới</label>
               <input
                 type="password"
                 value={newPassword}
@@ -197,7 +197,7 @@ export function AdminSettings() {
               disabled={CPasswordLoading}
               className="w-full py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50 flex justify-center items-center"
             >
-              {CPasswordLoading ? <LoaderCircle className="w-5 h-5 animate-spin" /> : 'Cáº­p nháº­t máº­t kháº©u'}
+              {CPasswordLoading ? <LoaderCircle className="w-5 h-5 animate-spin" /> : 'Cập nhật mật khẩu'}
             </button>
           </form>
         </div>
@@ -209,12 +209,12 @@ export function AdminSettings() {
               <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
                 <UserPlus className="w-5 h-5" />
               </div>
-              <h2 className="text-xl font-semibold text-gray-800">Táº¡o tÃ i khoáº£n Admin</h2>
+              <h2 className="text-xl font-semibold text-gray-800">Tạo tài khoản Admin</h2>
             </div>
 
             <form onSubmit={handleCreateAdmin} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Há» tÃªn</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Họ tên</label>
                 <input
                   type="text"
                   value={newAdminName}
@@ -234,18 +234,18 @@ export function AdminSettings() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Vai trÃ²</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Vai trò</label>
                 <select
                   value={newAdminRole}
                   onChange={(e) => setNewAdminRole(e.target.value)}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 bg-white"
                 >
-                  <option value="admin">Quáº£n trá»‹ viÃªn (Admin)</option>
-                  <option value="edit">BiÃªn táº­p viÃªn (Edit)</option>
+                  <option value="admin">Quản trị viên (Admin)</option>
+                  <option value="edit">Biên tập viên (Edit)</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Máº­t kháº©u khá»Ÿi táº¡o</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Mật khẩu khởi tạo</label>
                 <input
                   type="password"
                   value={newAdminPassword}
@@ -260,7 +260,7 @@ export function AdminSettings() {
                 disabled={CAdminLoading}
                 className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50 flex justify-center items-center"
               >
-                {CAdminLoading ? <LoaderCircle className="w-5 h-5 animate-spin" /> : 'Táº¡o tÃ i khoáº£n'}
+                {CAdminLoading ? <LoaderCircle className="w-5 h-5 animate-spin" /> : 'Tạo tài khoản'}
               </button>
             </form>
           </div>
@@ -273,7 +273,7 @@ export function AdminSettings() {
           <div className="p-2 bg-purple-50 rounded-lg text-purple-600">
             <Users className="w-5 h-5" />
           </div>
-          <h2 className="text-xl font-semibold text-gray-800">Danh sÃ¡ch tÃ i khoáº£n</h2>
+          <h2 className="text-xl font-semibold text-gray-800">Danh sách tài khoản</h2>
         </div>
         
         {listLoading ? (
@@ -285,9 +285,9 @@ export function AdminSettings() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="py-3 px-4 text-sm font-medium text-gray-600">TÃªn</th>
+                  <th className="py-3 px-4 text-sm font-medium text-gray-600">Tên</th>
                   <th className="py-3 px-4 text-sm font-medium text-gray-600">Email</th>
-                  <th className="py-3 px-4 text-sm font-medium text-gray-600">Vai trÃ²</th>
+                  <th className="py-3 px-4 text-sm font-medium text-gray-600">Vai trò</th>
                 </tr>
               </thead>
               <tbody>
@@ -323,7 +323,7 @@ export function AdminSettings() {
                               onClick={() => handleUpdateRole(userId)}
                               className="px-2 py-1 bg-pink-600 hover:bg-pink-700 text-white text-xs rounded shadow-sm font-medium transition-colors"
                             >
-                              XÃ¡c nháº­n
+                              Xác nhận
                             </button>
                           )}
                         </div>
@@ -334,7 +334,7 @@ export function AdminSettings() {
                 })}
                 {adminList.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="py-4 text-center text-gray-500">ChÆ°a cÃ³ tÃ i khoáº£n nÃ o.</td>
+                    <td colSpan={3} className="py-4 text-center text-gray-500">Chưa có tài khoản nào.</td>
                   </tr>
                 )}
               </tbody>
