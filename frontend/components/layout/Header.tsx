@@ -52,7 +52,7 @@ export default function Header() {
   return (
     <header
       className={[
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
+        'absolute left-0 right-0 top-0 z-50 transition-all duration-300 md:fixed',
         isHome
           ? 'bg-transparent'
           : 'bg-bg border-b border-border/60 shadow-sm',
@@ -75,10 +75,10 @@ export default function Header() {
         }
       `}</style>
 
-      <div className="max-w-7xl mx-auto flex h-14 items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto flex h-16 items-center justify-between px-4 sm:px-6 md:h-20 lg:px-8">
         <Link
           href="/"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full transition-opacity duration-300 hover:opacity-90 sm:h-16 sm:w-16 sm:rounded-none"
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full transition-opacity duration-300 hover:opacity-90 md:h-16 md:w-16 md:rounded-none"
           aria-label="Trang chủ"
         >
           <AppImage
@@ -86,7 +86,7 @@ export default function Header() {
             alt="Sữa Hạt Nhà Làm"
             width={100}
             height={110}
-            className="h-9 w-9 object-contain sm:h-16 sm:w-16"
+            className="h-11 w-11 object-contain md:h-16 md:w-16"
             objectFit="contain"
             priority
           />
