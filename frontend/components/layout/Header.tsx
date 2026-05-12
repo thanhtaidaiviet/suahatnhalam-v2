@@ -75,10 +75,18 @@ export default function Header() {
         }
       `}</style>
 
-      <div className="max-w-7xl mx-auto flex h-16 items-center justify-between px-4 sm:px-6 md:h-20 lg:px-8">
+      <div
+        className={[
+          'max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8',
+          isHome ? 'h-[76px] md:h-20' : 'h-20 md:h-24',
+        ].join(' ')}
+      >
         <Link
           href="/"
-          className="inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full transition-opacity duration-300 hover:opacity-90 md:h-16 md:w-16 md:rounded-none"
+          className={[
+            'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full transition-opacity duration-300 hover:opacity-90 md:rounded-none',
+            isHome ? 'h-[64px] w-[64px] md:h-16 md:w-16' : 'h-[68px] w-[68px] md:h-20 md:w-20',
+          ].join(' ')}
           aria-label="Trang chủ"
         >
           <AppImage
@@ -86,7 +94,10 @@ export default function Header() {
             alt="Sữa Hạt Nhà Làm"
             width={100}
             height={110}
-            className="h-11 w-11 object-contain md:h-16 md:w-16"
+            className={[
+              'object-contain',
+              isHome ? 'h-[60px] w-[60px] md:h-16 md:w-16' : 'h-16 w-16 md:h-[76px] md:w-[76px]',
+            ].join(' ')}
             objectFit="contain"
             priority
           />
