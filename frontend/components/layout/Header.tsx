@@ -30,6 +30,11 @@ function CartIcon({ className }: { className?: string }) {
   );
 }
 
+const homeNavItems = [
+  { href: '/', label: 'Trang chủ', active: true },
+  { href: '/products', label: 'Sản phẩm', active: false },
+];
+
 export default function Header() {
   const { getItemsCount } = useCartStore();
   const itemsCount = getItemsCount();
@@ -37,25 +42,12 @@ export default function Header() {
   const pathname = usePathname();
 
   const isHome = pathname === '/';
-
-  const navItemClass = (isActive: boolean) => {
-    if (isHome) {
-      return [
-        'px-4 py-2 rounded-full text-sm',
-        'border transition-all duration-300',
-        isActive
-          ? 'bg-primary text-white border-primary'
-          : 'bg-white/20 text-white border-white/30 hover:bg-white/40 hover:border-white/60',
-      ].join(' ');
-    }
-    return [
-      'px-4 py-2 rounded-full text-sm',
-      'border transition-all duration-300',
-      isActive
-        ? 'bg-primary-soft text-text border-border'
-        : 'bg-surface/40 text-text-muted border-border/60 hover:bg-surface hover:text-primary hover:border-border',
-    ].join(' ');
-  };
+  const navItems = isHome
+    ? homeNavItems
+    : [
+        { href: '/', label: 'Trang chủ', active: pathname === '/' },
+        { href: '/products', label: 'Sản phẩm', active: pathname === '/products' },
+      ];
 
   return (
     <header
@@ -83,11 +75,10 @@ export default function Header() {
         }
       `}</style>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-        {/* Logo */}
+      <div className="max-w-7xl mx-auto flex h-14 items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-3 hover:opacity-90 transition-opacity duration-300"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full transition-opacity duration-300 hover:opacity-90 sm:h-16 sm:w-16 sm:rounded-none"
           aria-label="Trang chủ"
         >
           <AppImage
@@ -95,22 +86,16 @@ export default function Header() {
             alt="Sữa Hạt Nhà Làm"
             width={100}
             height={110}
-            className="h-10 sm:h-20 w-auto -mt-6"
+            className="h-9 w-9 object-contain sm:h-16 sm:w-16"
             objectFit="contain"
             priority
           />
           <span className="sr-only">Sữa Hạt Nhà Làm</span>
         </Link>
 
-        {/* Desktop Navigation */}
         {isHome ? (
           <nav className="hidden md:flex items-center bg-black/15 backdrop-blur-sm rounded-full px-1 py-1 border border-white/10">
-            {[
-              { href: '/', label: 'Trang chủ', active: true },
-              { href: '/products', label: 'Sản phẩm', active: false },
-              { href: '#', label: 'Về chúng tôi', active: false },
-              { href: '#', label: 'Liên hệ', active: false },
-            ].map((item) => (
+            {navItems.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
@@ -127,12 +112,7 @@ export default function Header() {
           </nav>
         ) : (
           <nav className="hidden md:flex items-center bg-surface/70 backdrop-blur-sm rounded-full px-1 py-1 border border-border/50">
-            {[
-              { href: '/', label: 'Trang chủ', active: pathname === '/' },
-              { href: '/products', label: 'Sản phẩm', active: pathname === '/products' },
-              { href: '#', label: 'Về chúng tôi', active: false },
-              { href: '#', label: 'Liên hệ', active: false },
-            ].map((item) => (
+            {navItems.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
@@ -149,20 +129,18 @@ export default function Header() {
           </nav>
         )}
 
-        {/* Right Actions */}
-        <div className="flex gap-4 items-center">
-          {/* Cart */}
+        <div className="flex items-center gap-3 sm:gap-4">
           <Link
             href="/cart"
             aria-label={`Giỏ hàng${itemsCount > 0 ? `: ${itemsCount} sản phẩm` : ''}`}
             className={[
-              'relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+              'relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:h-10 sm:w-10',
               isHome
                 ? 'text-white bg-black/15 border border-white/10 backdrop-blur-sm hover:bg-black/25 focus-visible:ring-white/30 focus-visible:ring-offset-transparent'
                 : 'text-text-muted bg-surface/50 border border-border/60 hover:bg-surface hover:border-border hover:text-primary focus-visible:ring-primary/40 focus-visible:ring-offset-bg',
             ].join(' ')}
           >
-            <CartIcon className="h-5 w-5" />
+            <CartIcon className="h-4 w-4 sm:h-5 sm:w-5" />
             {itemsCount > 0 && (
               <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-primary text-bg text-[11px] rounded-full flex items-center justify-center font-semibold border-2 border-bg leading-none">
                 {itemsCount}
@@ -170,11 +148,10 @@ export default function Header() {
             )}
           </Link>
 
-          {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className={[
-              'md:hidden transition-colors text-xl',
+              'inline-flex h-9 w-9 items-center justify-center rounded-full text-lg transition-colors md:hidden',
               isHome
                 ? 'text-white hover:text-white/80'
                 : 'text-text-muted hover:text-primary',
@@ -185,7 +162,6 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile Navigation */}
       {isMenuOpen && (
         <div
           className={[
@@ -196,30 +172,19 @@ export default function Header() {
           ].join(' ')}
         >
           <nav className="flex flex-col gap-4">
-            <Link
-              href="/"
-              className={isHome ? 'text-white/90 font-light hover:text-white transition-colors' : 'text-text-muted font-light hover:text-primary transition-colors'}
-            >
-              Trang chủ
-            </Link>
-            <Link
-              href="/products"
-              className={isHome ? 'text-white/90 font-light hover:text-white transition-colors' : 'text-text-muted font-light hover:text-primary transition-colors'}
-            >
-              Sản phẩm
-            </Link>
-            <Link
-              href="#"
-              className={isHome ? 'text-white/90 font-light hover:text-white transition-colors' : 'text-text-muted font-light hover:text-primary transition-colors'}
-            >
-              Về chúng tôi
-            </Link>
-            <Link
-              href="#"
-              className={isHome ? 'text-white/90 font-light hover:text-white transition-colors' : 'text-text-muted font-light hover:text-primary transition-colors'}
-            >
-              Liên hệ
-            </Link>
+            {navItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={
+                  isHome
+                    ? 'text-white/90 font-light hover:text-white transition-colors'
+                    : 'text-text-muted font-light hover:text-primary transition-colors'
+                }
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
         </div>
       )}

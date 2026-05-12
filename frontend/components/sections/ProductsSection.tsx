@@ -207,7 +207,7 @@ export default function ProductsSection() {
     <section
       id="products"
       ref={sectionRef}
-      className="w-full bg-gradient-to-b from-bg via-surface to-bg py-24 sm:py-32 px-4 sm:px-6 lg:px-8"
+      className="w-full bg-gradient-to-b from-bg via-surface to-bg px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-32"
     >
       <style>{`
         @keyframes slideDown {
@@ -265,18 +265,22 @@ export default function ProductsSection() {
 
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-20 space-y-4">
-          <h2 className="section-title text-4xl sm:text-5xl lg:text-6xl font-light text-text">
+        <div className="mb-10 space-y-3 text-center sm:mb-16 sm:space-y-4">
+          <h2 className="section-title text-3xl sm:text-5xl lg:text-6xl font-light text-text">
             Sản phẩm
             <br />
             <span className="bg-gradient-to-r from-primary to-primary-hover bg-clip-text text-transparent font-light">
               nổi bật
             </span>
           </h2>
-          <p className="section-subtitle text-base sm:text-lg text-text-muted font-light max-w-2xl mx-auto leading-relaxed">
+          <p className="section-subtitle mx-auto max-w-2xl text-sm font-light leading-relaxed text-text-muted sm:text-lg">
             Chọn lựa từ những loại sữa hạt handmade đặc biệt, được sản xuất tươi mỗi ngày
           </p>
         </div>
+
+        <p className="mb-4 text-center text-xs font-medium uppercase tracking-[0.22em] text-text-muted sm:hidden">
+          Luot ngang de xem them
+        </p>
 
         {/* Products Grid */}
         {loading ? (
@@ -291,9 +295,9 @@ export default function ProductsSection() {
             onClickCapture={onClickCapture}
           >
             {Array.from({ length: 10 }).map((_, i) => (
-              <div key={i} className="featured-products-item rounded-3xl border border-border overflow-hidden bg-white">
+              <div key={i} className="featured-products-item overflow-hidden rounded-[1.5rem] border border-border bg-white sm:rounded-3xl">
                 <div className="aspect-square bg-gradient-to-br from-surface to-primary-soft animate-pulse" />
-                <div className="p-5">
+                <div className="p-4 sm:p-5">
                   <div className="h-4 w-3/4 bg-gray-100 rounded animate-pulse mb-3" />
                   <div className="h-3 w-full bg-gray-100 rounded animate-pulse mb-2" />
                   <div className="h-3 w-2/3 bg-gray-100 rounded animate-pulse mb-5" />
@@ -357,10 +361,10 @@ export default function ProductsSection() {
         )}
 
         {/* CTA Button */}
-        <div className="text-center mt-20 space-y-6">
+        <div className="mt-12 space-y-4 text-center sm:mt-20 sm:space-y-6">
           <Link
             href="/products"
-            className="inline-block px-12 sm:px-14 py-3.5 sm:py-4 text-base sm:text-lg font-medium text-primary border-2 border-primary rounded-full hover:bg-primary hover:text-[color:var(--bg)] transition-all duration-300 transform hover:scale-105"
+            className="inline-block rounded-full border-2 border-primary px-8 py-3 text-sm font-medium text-primary transition-all duration-300 hover:scale-105 hover:bg-primary hover:text-[color:var(--bg)] sm:px-14 sm:py-4 sm:text-lg"
           >
             Xem tất cả sản phẩm
           </Link>

@@ -38,12 +38,17 @@ export default function ProductCard({ product }: ProductCardProps) {
     <Link
       href={href}
       aria-label={`Xem chi tiết ${product.name}`}
-      className="group block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-3xl"
+      className="group block h-full rounded-[1.5rem] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:rounded-3xl"
       draggable={false}
       onDragStart={preventNativeDrag}
     >
-      <div className="bg-bg rounded-3xl overflow-hidden shadow-sm transition-colors border-2 border-border/80 group-hover:border-primary h-full flex flex-col">
-        <div className="relative aspect-square bg-surface overflow-hidden">
+      <div className="flex h-full flex-col overflow-hidden rounded-[1.5rem] border-2 border-border/80 bg-bg shadow-sm transition-colors group-hover:border-primary sm:rounded-3xl">
+        <div className="relative aspect-square overflow-hidden bg-surface">
+          {typeof product.discount === 'number' && product.discount > 0 ? (
+            <div className="absolute left-2 top-2 z-10 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase text-[color:var(--bg)] sm:left-3 sm:top-3 sm:px-3 sm:py-1 sm:text-[11px]">
+              -{product.discount}%
+            </div>
+          ) : null}
           {resolvedImageUrl ? (
             <Image
               src={resolvedImageUrl}
@@ -58,20 +63,20 @@ export default function ProductCard({ product }: ProductCardProps) {
           )}
         </div>
 
-        <div className="p-5 text-center flex-1 flex flex-col justify-between">
+        <div className="flex flex-1 flex-col justify-between p-3 text-left sm:p-5 sm:text-center">
           <div>
-            <h3 className="text-lg font-semibold text-text mb-2 group-hover:text-primary transition-colors line-clamp-2">
+            <h3 className="mb-1.5 text-sm font-semibold leading-snug text-text transition-colors line-clamp-2 group-hover:text-primary sm:mb-2 sm:text-lg">
               {product.name}
             </h3>
             {product.subtitle ? (
-              <p className="text-sm text-text-muted -mt-1 mb-3 line-clamp-2">{product.subtitle}</p>
+              <p className="-mt-1 mb-2 text-xs leading-snug text-text-muted line-clamp-2 sm:mb-3 sm:text-sm">{product.subtitle}</p>
             ) : null}
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <span className="text-primary font-bold text-lg">
+            <div className="mb-3 flex flex-col items-start gap-0.5 sm:mb-4 sm:flex-row sm:items-center sm:justify-center sm:gap-2">
+              <span className="text-sm font-bold text-primary sm:text-lg">
                 {formatVnd(product.price)}
               </span>
               {product.originalPrice && product.originalPrice > product.price && (
-                <span className="text-stone-400 line-through text-sm">
+                <span className="text-xs text-stone-400 line-through sm:text-sm">
                   {formatVnd(product.originalPrice)}
                 </span>
               )}
@@ -81,7 +86,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             onClick={handleAddToCart}
-            className="w-full py-2.5 rounded-full border-2 border-primary text-primary hover:bg-primary hover:text-[color:var(--bg)] transition-colors font-semibold mt-auto"
+            className="mt-auto w-full rounded-full border-2 border-primary py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-[color:var(--bg)] sm:py-2.5 sm:text-base"
           >
             Thêm vào giỏ
           </button>

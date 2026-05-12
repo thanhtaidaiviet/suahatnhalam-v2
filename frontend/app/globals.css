@@ -277,8 +277,8 @@ body {
 
 /* Featured products: 1 row, show 5 items then horizontal scroll */
 .featured-products-scroll {
-  --cols: 1;
-  --gap: 1.5rem;
+  --cols: 2;
+  --gap: 0.75rem;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - (var(--gap) * (var(--cols) - 1))) / var(--cols));
@@ -287,7 +287,7 @@ body {
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 0.5rem;
+  padding: 0.25rem 0 0.5rem;
   scrollbar-width: none; /* Firefox */
   touch-action: pan-y;
 }
@@ -306,7 +306,8 @@ body {
 
 @media (min-width: 640px) {
   .featured-products-scroll {
-    --cols: 2;
+    --cols: 3;
+    --gap: 1.25rem;
   }
 }
 

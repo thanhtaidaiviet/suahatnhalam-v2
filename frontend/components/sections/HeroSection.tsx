@@ -20,7 +20,7 @@ export default function HeroSection() {
   const [heroImages, setHeroImages] = useState<HeroImage[]>([]);
   const [loading, setLoading] = useState(true);
   const heroFrameClass =
-    'relative w-full aspect-[4/5] sm:aspect-[21/9] min-h-[360px] sm:min-h-[320px] lg:min-h-[420px]';
+    'relative w-full overflow-hidden aspect-[4/5] min-h-[420px] sm:aspect-[21/9] sm:min-h-[360px] lg:min-h-[420px]';
   
   // Initialize Embla Carousel (loop active)
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'start' });
@@ -117,40 +117,57 @@ export default function HeroSection() {
     description?: string | null;
     descriptionColor?: string | null;
   }) => (
-    <div className="absolute inset-10 z-10 hidden md:flex items-center">
-      <div className="w-full">
-        <div className="w-full">
-          <div className="max-w-2xl ml-4 sm:ml-8 lg:ml-14">
-            <div className="inline-flex">
-              <div className="space-y-4 sm:space-y-5">
-                <h2
-                  className="font-primary text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[color:var(--text)]"
-                  style={titleColor?.trim() ? { color: titleColor } : undefined}
-                >
-                  {title}
-                </h2>
-                {description?.trim() ? (
-                  <p
-                    className="text-[color:var(--text-muted)] text-base sm:text-lg leading-relaxed"
-                    style={descriptionColor?.trim() ? { color: descriptionColor } : undefined}
-                  >
-                    {description}
-                  </p>
-                ) : null}
-                <div className="pt-1 sm:pt-2">
-                  <Link
-                    href="/products"
-                    className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-[color:var(--bg)] text-sm sm:text-base font-medium hover:bg-primary-hover transition-colors"
-                  >
-                    Xem sản phẩm
-                  </Link>
-                </div>
-              </div>
+    <div className="absolute inset-x-0 bottom-0 z-10 p-3 sm:p-5 md:inset-10 md:flex md:items-center">
+      <div className="w-full md:max-w-2xl md:ml-4 lg:ml-14">
+        <div className="rounded-[28px] bg-white/88 p-4 shadow-xl backdrop-blur-sm md:rounded-none md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-0">
+          <div className="space-y-3 sm:space-y-4 md:space-y-5">
+            <h2
+              className="font-primary text-2xl leading-tight sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-[color:var(--text)]"
+              style={titleColor?.trim() ? { color: titleColor } : undefined}
+            >
+              {title}
+            </h2>
+            {description?.trim() ? (
+              <p
+                className="max-w-xl text-sm leading-relaxed text-[color:var(--text-muted)] sm:text-base md:text-lg"
+                style={descriptionColor?.trim() ? { color: descriptionColor } : undefined}
+              >
+                {description}
+              </p>
+            ) : null}
+            <div className="pt-1 sm:pt-2">
+              <Link
+                href="/products"
+                className="inline-flex w-full items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-medium text-[color:var(--bg)] transition-colors hover:bg-primary-hover sm:w-auto sm:px-6 sm:text-base"
+              >
+                Xem sản phẩm
+              </Link>
             </div>
           </div>
         </div>
       </div>
     </div>
+  );
+
+  const HeroImageLayer = ({
+    src,
+    alt,
+    eager = false,
+  }: {
+    src: string;
+    alt: string;
+    eager?: boolean;
+  }) => (
+    <>
+      <img
+        src={src}
+        alt={alt}
+        className="absolute inset-0 h-full w-full object-cover object-center"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/35 via-black/10 to-transparent md:hidden" />
+    </>
   );
 
   // Nếu chỉ có 1 hình thì không cần giao diện Swipe
@@ -164,12 +181,10 @@ export default function HeroSection() {
             description={heroImages[0].description}
             descriptionColor={heroImages[0].descriptionColor}
           />
-          <img
+          <HeroImageLayer
             src={heroImages[0].imageUrl}
-            alt={heroImages[0].title || "Hero Banner"}
-            className="absolute inset-0 w-full h-full object-cover object-center"
-            loading="eager"
-            decoding="async"
+            alt={heroImages[0].title || 'Hero Banner'}
+            eager
           />
         </div>
       </section>
@@ -178,7 +193,7 @@ export default function HeroSection() {
 
   // Giao diện Swipe (Carousel) cho nhiều hình
   return (
-    <section className="relative w-full bg-white overflow-hidden flex items-center justify-center group">
+      <section className="relative w-full bg-white overflow-hidden flex items-center justify-center group">
       
       {/* Viewport content */}
       <div className="overflow-hidden w-full" ref={emblaRef}>
@@ -194,12 +209,10 @@ export default function HeroSection() {
                 description={image.description}
                 descriptionColor={image.descriptionColor}
               />
-              <img
+              <HeroImageLayer
                 src={image.imageUrl}
                 alt={image.title || `Hero Banner ${index + 1}`}
-                className="absolute inset-0 w-full h-full object-cover object-center"
-                loading={index === 0 ? "eager" : "lazy"}
-                decoding="async"
+                eager={index === 0}
               />
             </div>
           ))}
@@ -209,7 +222,7 @@ export default function HeroSection() {
       {/* Navigation Arrows (hiện khi hover trên desktop) */}
       <button 
         onClick={scrollPrev} 
-        className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white/70 hover:bg-white text-gray-800 rounded-full shadow-lg transition-all z-10 backdrop-blur-sm opacity-0 group-hover:opacity-100 focus:opacity-100"
+        className="absolute left-4 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/70 text-gray-800 shadow-lg backdrop-blur-sm transition-all hover:bg-white md:flex md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
         aria-label="Previous slide"
       >
         <ChevronLeft className="w-6 h-6" />
@@ -217,14 +230,14 @@ export default function HeroSection() {
 
       <button 
         onClick={scrollNext} 
-        className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-white/70 hover:bg-white text-gray-800 rounded-full shadow-lg transition-all z-10 backdrop-blur-sm opacity-0 group-hover:opacity-100 focus:opacity-100"
+        className="absolute right-4 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/70 text-gray-800 shadow-lg backdrop-blur-sm transition-all hover:bg-white md:flex md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
         aria-label="Next slide"
       >
         <ChevronRight className="w-6 h-6" />
       </button>
 
       {/* Pagination Dots */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+      <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-2 sm:bottom-4">
         {heroImages.map((_, index) => (
           <button
             key={index}
