@@ -289,7 +289,7 @@ body {
   -webkit-overflow-scrolling: touch;
   padding: 0.25rem 0 0.5rem;
   scrollbar-width: none; /* Firefox */
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
 }
 
 .featured-products-scroll::-webkit-scrollbar {

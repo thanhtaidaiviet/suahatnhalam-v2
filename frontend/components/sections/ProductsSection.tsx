@@ -203,6 +203,23 @@ export default function ProductsSection() {
     }
   };
 
+  const onWheel: React.WheelEventHandler<HTMLDivElement> = (e) => {
+    const el = scrollerRef.current;
+    if (!el || el.scrollWidth <= el.clientWidth) return;
+
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (delta === 0) return;
+
+    const atStart = el.scrollLeft <= 0;
+    const atEnd = Math.ceil(el.scrollLeft + el.clientWidth) >= el.scrollWidth;
+    const canScrollInDirection = (delta < 0 && !atStart) || (delta > 0 && !atEnd);
+
+    if (!canScrollInDirection) return;
+
+    e.preventDefault();
+    el.scrollLeft += delta;
+  };
+
   return (
     <section
       id="products"
@@ -292,6 +309,7 @@ export default function ProductsSection() {
             onPointerUp={endPointerDrag}
             onPointerCancel={endPointerDrag}
             onPointerLeave={endPointerDrag}
+            onWheel={onWheel}
             onClickCapture={onClickCapture}
           >
             {Array.from({ length: 10 }).map((_, i) => (
@@ -315,6 +333,7 @@ export default function ProductsSection() {
             onPointerUp={endPointerDrag}
             onPointerCancel={endPointerDrag}
             onPointerLeave={endPointerDrag}
+            onWheel={onWheel}
             onClickCapture={onClickCapture}
           >
             {products.map((product, index) => {
