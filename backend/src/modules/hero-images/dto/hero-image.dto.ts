@@ -13,6 +13,10 @@ export class CreateHeroImageDto {
 
   @IsOptional()
   @IsString()
+  mobileImageUrl?: string | null;
+
+  @IsOptional()
+  @IsString()
   description?: string;
 
   @IsOptional()
@@ -36,6 +40,10 @@ export class UpdateHeroImageDto {
   @IsOptional()
   @IsString()
   imageUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  mobileImageUrl?: string | null;
 
   @IsOptional()
   @IsString()

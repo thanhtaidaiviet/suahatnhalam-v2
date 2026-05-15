@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Forward the formData to the backend upload endpoint
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL;
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL || request.nextUrl.origin;
     
     const backendResponse = await fetch(`${backendUrl}/api/upload/single`, {
       method: 'POST',

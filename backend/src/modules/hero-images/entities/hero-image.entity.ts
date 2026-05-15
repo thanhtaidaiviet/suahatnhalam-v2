@@ -16,6 +16,9 @@ export class HeroImage {
   imageUrl!: string;
 
   @Column({ type: 'text', nullable: true })
+  mobileImageUrl?: string | null;
+
+  @Column({ type: 'text', nullable: true })
   description?: string | null;
 
   // Optional custom description color

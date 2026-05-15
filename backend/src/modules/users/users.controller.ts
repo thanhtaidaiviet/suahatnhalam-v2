@@ -11,7 +11,7 @@ import { UserResponseDto } from './dto/user-response.dto';
 
 @ApiTags('Users')
 @ApiBearerAuth()
-@Controller('users')
+@Controller(['users', 'api/users'])
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 

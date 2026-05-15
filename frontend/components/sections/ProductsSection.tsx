@@ -295,10 +295,6 @@ export default function ProductsSection() {
           </p>
         </div>
 
-        <p className="mb-4 text-center text-xs font-medium uppercase tracking-[0.22em] text-text-muted sm:hidden">
-          Luot ngang de xem them
-        </p>
-
         {/* Products Grid */}
         {loading ? (
           <div

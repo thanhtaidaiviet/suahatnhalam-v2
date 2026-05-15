@@ -6,7 +6,7 @@ import { JwtGuard } from '../auth/guards/jwt.guard';
 import { JwtService } from '@nestjs/jwt';
 
 @ApiTags('Admin')
-@Controller('admin')
+@Controller(['admin', 'api/admin'])
 export class AdminController {
   constructor(
     private readonly adminService: AdminService,

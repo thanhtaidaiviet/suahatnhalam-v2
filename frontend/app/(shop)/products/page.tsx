@@ -22,18 +22,18 @@ export default function ProductsPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [activeCategoryId, setActiveCategoryId] = useState<string>('');
   const [categoryQuery, setCategoryQuery] = useState('');
-  const limit = 12;
+  const limit = 10;
 
   useEffect(() => {
-    void fetchProducts();
+    void fetchProducts(skip, skip > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skip, appliedSearch, activeCategoryId]);
 
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const base = process.env.NEXT_PUBLIC_API_URL;
-        const res = await fetch(`${base}/categories`);
+        const base = process.env.NEXT_PUBLIC_API_URL || '';
+        const res = await fetch(`${base}/api/categories`);
         if (!res.ok) throw new Error('Failed to load categories');
         const data: CategoriesResponse = await res.json();
         const list = Array.isArray(data) ? data : data?.data || [];
@@ -47,15 +47,18 @@ export default function ProductsPage() {
     void fetchCategories();
   }, []);
 
-  const fetchProducts = async () => {
+  const fetchProducts = async (nextSkip = 0, append = false) => {
     try {
       setLoading(true);
+      if (!append) {
+        setProducts([]);
+      }
       const { data } = activeCategoryId
-        ? await productApi.getByCategory(activeCategoryId, skip, limit)
+        ? await productApi.getByCategory(activeCategoryId, nextSkip, limit)
         : appliedSearch
-          ? await productApi.search(appliedSearch, skip, limit)
-          : await productApi.getAll({ skip, limit });
-      setProducts(data.data);
+          ? await productApi.search(appliedSearch, nextSkip, limit)
+          : await productApi.getAll({ skip: nextSkip, limit });
+      setProducts((currentProducts) => (append ? [...currentProducts, ...data.data] : data.data));
       setTotal(data.total);
     } catch (err) {
       setError('Lỗi khi tải dữ liệu sản phẩm');
@@ -79,8 +82,7 @@ export default function ProductsPage() {
     }
   };
 
-  const totalPages = Math.ceil(total / limit);
-  const currentPage = Math.floor(skip / limit) + 1;
+  const hasMoreProducts = products.length < total;
 
   const filteredCategories = categories.filter((c) => {
     const q = categoryQuery.trim().toLowerCase();
@@ -190,7 +192,7 @@ export default function ProductsPage() {
             </div>
           )}
 
-          {loading ? (
+          {loading && products.length === 0 ? (
             <div className="flex justify-center flex-col items-center py-20">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
               <p className="text-text-muted">Đang tải sản phẩm...</p>
@@ -205,7 +207,6 @@ export default function ProductsPage() {
                     setAppliedSearch('');
                     setActiveCategoryId('');
                     setSkip(0);
-                    fetchProducts();
                   }}
                   className="text-primary font-semibold hover:text-primary-hover underline"
                 >
@@ -216,45 +217,21 @@ export default function ProductsPage() {
           ) : (
             <>
               {/* Product Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-5 lg:grid-cols-3">
                 {products.map((product) => (
                   <ProductCard key={product._id} product={product} />
                 ))}
               </div>
 
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="flex justify-center gap-2 mt-12 bg-bg px-6 py-4 rounded-full border border-border shadow-sm mx-auto w-max">
+              {hasMoreProducts && (
+                <div className="mt-10 flex justify-center">
                   <button
-                    onClick={() => setSkip(Math.max(0, skip - limit))}
-                    disabled={skip === 0}
-                    className="px-4 py-2 text-text-muted hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    type="button"
+                    onClick={() => setSkip((currentSkip) => currentSkip + limit)}
+                    disabled={loading}
+                    className="rounded-full border-2 border-primary px-8 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-[color:var(--bg)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Trước
-                  </button>
-
-                  <div className="flex gap-1 items-center">
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                      <button
-                        key={page}
-                        onClick={() => setSkip((page - 1) * limit)}
-                        className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                          currentPage === page
-                            ? 'bg-primary text-[color:var(--bg)] font-semibold shadow-md'
-                            : 'text-text-muted hover:bg-surface'
-                        }`}
-                      >
-                        {page}
-                      </button>
-                    ))}
-                  </div>
-
-                  <button
-                    onClick={() => setSkip(skip + limit)}
-                    disabled={skip + limit >= total}
-                    className="px-4 py-2 text-text-muted hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed transition"
-                  >
-                    Sau
+                    {loading ? 'Đang tải...' : 'Xem thêm'}
                   </button>
                 </div>
               )}

@@ -31,10 +31,17 @@ export class HeroImagesService {
     return `${url}?v=${encodeURIComponent(v)}`;
   }
 
+  private normalizeOptionalImageUrl(url?: string | null): string | null | undefined {
+    if (url === undefined) return undefined;
+    if (!url?.trim()) return null;
+    return this.normalizeImageUrl(url) || url;
+  }
+
   async create(createHeroImageDto: CreateHeroImageDto): Promise<HeroImage> {
     const normalized: CreateHeroImageDto = {
       ...createHeroImageDto,
       imageUrl: this.normalizeImageUrl(createHeroImageDto.imageUrl) || createHeroImageDto.imageUrl,
+      mobileImageUrl: this.normalizeOptionalImageUrl(createHeroImageDto.mobileImageUrl),
     };
     return this.heroImagesRepository.create(normalized);
   }
@@ -47,6 +54,12 @@ export class HeroImagesService {
         this.normalizeImageUrl(row.imageUrl) || row.imageUrl,
         row.updatedAt,
       ),
+      mobileImageUrl: row.mobileImageUrl
+        ? this.withCacheBuster(
+            this.normalizeImageUrl(row.mobileImageUrl) || row.mobileImageUrl,
+            row.updatedAt,
+          )
+        : row.mobileImageUrl,
     }));
   }
 
@@ -59,6 +72,12 @@ export class HeroImagesService {
         this.normalizeImageUrl(row.imageUrl) || row.imageUrl,
         row.updatedAt,
       ),
+      mobileImageUrl: row.mobileImageUrl
+        ? this.withCacheBuster(
+            this.normalizeImageUrl(row.mobileImageUrl) || row.mobileImageUrl,
+            row.updatedAt,
+          )
+        : row.mobileImageUrl,
     };
   }
 
@@ -67,6 +86,9 @@ export class HeroImagesService {
       ...updateHeroImageDto,
       ...(updateHeroImageDto.imageUrl
         ? { imageUrl: this.normalizeImageUrl(updateHeroImageDto.imageUrl) || updateHeroImageDto.imageUrl }
+        : {}),
+      ...(updateHeroImageDto.mobileImageUrl !== undefined
+        ? { mobileImageUrl: this.normalizeOptionalImageUrl(updateHeroImageDto.mobileImageUrl) }
         : {}),
     };
     return this.heroImagesRepository.update(id, normalized);
@@ -84,6 +106,12 @@ export class HeroImagesService {
         this.normalizeImageUrl(row.imageUrl) || row.imageUrl,
         row.updatedAt,
       ),
+      mobileImageUrl: row.mobileImageUrl
+        ? this.withCacheBuster(
+            this.normalizeImageUrl(row.mobileImageUrl) || row.mobileImageUrl,
+            row.updatedAt,
+          )
+        : row.mobileImageUrl,
     }));
   }
 }

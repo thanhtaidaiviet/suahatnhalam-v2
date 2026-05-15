@@ -16,9 +16,13 @@ export function buildTypeOrmOptions(): DataSourceOptions {
     synchronize: true,
     logging: process.env.NODE_ENV !== 'production' ? ['error', 'warn'] : ['error'],
     entities: [__dirname + '/../**/*.entity{.ts,.js}'],
+    // PostgreSQL UTF-8 encoding for Vietnamese text support
     extra: {
-      charset: 'utf8mb4',
+      charset: 'utf8',
       connectionLimit: 10,
+      // Ensure UTF-8 is used for all connections
+      application_name: 'ecommerce-app',
+      statement_timeout: 30000,
     },
   };
 }

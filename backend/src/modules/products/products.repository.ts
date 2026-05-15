@@ -8,18 +8,6 @@ import { CreateProductDto, UpdateProductDto, FilterProductsDto } from './dto/pro
 export class ProductsRepository {
   constructor(@InjectRepository(Product) private productsRepo: Repository<Product>) {}
 
-  private isLikelyBrokenText(value: string): boolean {
-    const text = value.trim();
-    if (!text) return false;
-
-    // Common mojibake/replacement patterns seen in previously imported Vietnamese text.
-    return (
-      text.includes('�') ||
-      text.includes('???') ||
-      /(?:Ã.|á»|Ä.|Æ.)/.test(text)
-    );
-  }
-
   private isUuid(value: string): boolean {
     // Accept only RFC4122 v1-v5 UUIDs (TypeORM will pass through to Postgres uuid type)
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
@@ -46,7 +34,7 @@ export class ProductsRepository {
         const maybeAlt = (v as any).alt;
         if (typeof maybeUrl === 'string' && maybeUrl.trim()) {
           const normalizedAlt =
-            typeof maybeAlt === 'string' && maybeAlt.trim() && !this.isLikelyBrokenText(maybeAlt)
+            typeof maybeAlt === 'string' && maybeAlt.trim()
               ? maybeAlt.trim()
               : normalizedFallbackAlt || undefined;
 

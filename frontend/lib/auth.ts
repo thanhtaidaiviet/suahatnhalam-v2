@@ -8,7 +8,8 @@ export async function loginAdmin(email: string, password: string):Promise<boolea
     // Map shortcut username to real created email
     const actualEmail = email === 'admin' ? 'admin@suahatnhalam.com' : email;
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/login`, {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || '';
+    const res = await fetch(`${apiBase}/api/admin/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: actualEmail, password })

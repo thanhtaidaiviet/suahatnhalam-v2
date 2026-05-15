@@ -7,7 +7,7 @@ import { CategoriesService } from './categories.service';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 
 @ApiTags('Categories')
-@Controller('categories')
+@Controller(['categories', 'api/categories'])
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 

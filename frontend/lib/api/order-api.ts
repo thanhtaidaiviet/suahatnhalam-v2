@@ -3,22 +3,22 @@ import { Order } from '@/types';
 
 export const orderApi = {
   create: (data: any) =>
-    apiClient.post<Order>('/checkout', data),
+    apiClient.post<Order>('/api/checkout', data),
 
   createGuest: (data: any) =>
-    apiClient.post<Order>('/checkout', data),
+    apiClient.post<Order>('/api/checkout', data),
 
   getAll: (skip = 0, limit = 10) =>
-    apiClient.get<{ data: Order[]; total: number }>('/orders', {
+    apiClient.get<{ data: Order[]; total: number }>('/api/orders', {
       params: { skip, limit },
     }),
 
   getById: (id: string) =>
-    apiClient.get<Order>(`/orders/${id}`),
+    apiClient.get<Order>(`/api/orders/${id}`),
 
   getPublicById: (id: string) =>
-    apiClient.get<Order>(`/orders/public/${id}`),
+    apiClient.get<Order>(`/api/orders/public/${id}`),
 
   confirmPayment: (id: string) =>
-    apiClient.post<Order>(`/orders/${id}/confirm-payment`),
+    apiClient.post<Order>(`/api/orders/${id}/confirm-payment`),
 };

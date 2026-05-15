@@ -11,7 +11,7 @@ import { CreateOrderDto, UpdateOrderStatusDto } from './dto/order.dto';
 @ApiTags('Orders')
 @ApiBearerAuth()
 @UseGuards(JwtGuard)
-@Controller('orders')
+@Controller(['orders', 'api/orders'])
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 

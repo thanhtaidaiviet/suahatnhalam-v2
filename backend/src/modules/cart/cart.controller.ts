@@ -9,7 +9,7 @@ import { AddToCartDto, BuildCartDto, UpdateCartItemDto } from './dto/cart.dto';
 @ApiTags('Cart')
 @ApiBearerAuth()
 @UseGuards(JwtGuard)
-@Controller('cart')
+@Controller(['cart', 'api/cart'])
 export class CartController {
   constructor(private readonly cartService: CartService) {}
 

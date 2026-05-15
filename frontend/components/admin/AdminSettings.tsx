@@ -34,12 +34,12 @@ export function AdminSettings() {
 
   const token = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : '';
   const currentRole = typeof window !== 'undefined' ? localStorage.getItem('admin_role') : '';
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
   const fetchAdmins = async () => {
     setListLoading(true);
     try {
-      const res = await fetch(`${apiUrl}/admin/list`, {
+      const res = await fetch(`${apiUrl}/api/admin/list`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -58,7 +58,7 @@ export function AdminSettings() {
     if (!newRole) return;
 
     try {
-      const res = await fetch(`${apiUrl}/admin/${userId}/role`, {
+      const res = await fetch(`${apiUrl}/api/admin/${userId}/role`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -97,7 +97,7 @@ export function AdminSettings() {
     setCPasswordLoading(true);
 
     try {
-      const res = await fetch(`${apiUrl}/admin/change-password`, {
+      const res = await fetch(`${apiUrl}/api/admin/change-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -126,7 +126,7 @@ export function AdminSettings() {
     setCAdminLoading(true);
 
     try {
-      const res = await fetch(`${apiUrl}/admin/create`, {
+      const res = await fetch(`${apiUrl}/api/admin/create`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

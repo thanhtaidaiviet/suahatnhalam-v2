@@ -14,8 +14,8 @@
   const cdnBase = (process.env.NEXT_PUBLIC_CDN_URL || apiBase).replace(/\/$/, '');
 
   // Root-relative paths can be either:
-  // - API-served paths (e.g. "/api/...", "/uploads/...") â†’ use API base
-  // - CDN/public asset paths (e.g. "/products/...", "/images/...") â†’ use CDN base
+  // - API-served paths (e.g. "/api/...", "/uploads/...") -> use API base
+  // - CDN/public asset paths (e.g. "/products/...", "/images/...") -> use CDN base
   //
   // Previously we always prefixed apiBase which breaks CDN paths that start with "/".
   if (src.startsWith('/')) {

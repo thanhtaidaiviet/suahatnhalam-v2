@@ -80,8 +80,8 @@ export default function ProductManager() {
 
   const loadCategories = async () => {
     try {
-      const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-      const response = await fetch(`${API_BASE_URL}/categories`);
+      const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
+      const response = await fetch(`${API_BASE_URL}/api/categories`);
       const data = await response.json();
       const list: Category[] = Array.isArray(data) ? data : data.data || [];
       setCategories(list);
@@ -103,7 +103,7 @@ export default function ProductManager() {
     try {
       setLoading(true);
       const adminToken = getAdminToken();
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/products`, {
         headers: {
           'Authorization': `Bearer ${adminToken}`
         }
@@ -209,7 +209,7 @@ export default function ProductManager() {
       const formData = new FormData();
       formData.append('file', file);
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/upload/single`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/upload/single`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${getAdminToken()}`
@@ -289,7 +289,7 @@ export default function ProductManager() {
       if (editingId) {
         // Update
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/products/${editingId}`,
+          `${process.env.NEXT_PUBLIC_API_URL || ''}/api/products/${editingId}`,
           {
             method: 'PUT',
             headers: { 
@@ -305,7 +305,7 @@ export default function ProductManager() {
       } else {
         // Create
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/products`,
+          `${process.env.NEXT_PUBLIC_API_URL || ''}/api/products`,
           {
             method: 'POST',
             headers: { 
@@ -338,7 +338,7 @@ export default function ProductManager() {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/products/${id}`,
+        `${process.env.NEXT_PUBLIC_API_URL || ''}/api/products/${id}`,
         { 
           method: 'DELETE',
           headers: {

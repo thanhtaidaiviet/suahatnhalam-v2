@@ -89,9 +89,7 @@ export default function Footer() {
       `}</style>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
-        {/* Main Footer */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-12 md:gap-10 mb-16">
-          {/* Brand */}
           <div className="footer-section space-y-6">
             <div>
               <h3 className="text-2xl font-light text-text mb-2">
@@ -104,10 +102,10 @@ export default function Footer() {
               </p>
             </div>
             <p className="text-text-muted font-light text-sm leading-relaxed max-w-xs">
-              Sữa hạt nguyên chất, handmade mỗi ngày. Không đường, không chất bảo quản. Cam kết chất lượng 100%.
+              Sữa hạt nguyên chất, handmade mỗi ngày. Không đường, không chất bảo
+              quản. Cam kết chất lượng 100%.
             </p>
 
-            {/* Social Links */}
             <div className="flex gap-4">
               <a
                 href="#"
@@ -136,11 +134,8 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Shop */}
           <div className="footer-section">
-            <h4 className="font-semibold text-text mb-6 text-lg">
-              Sản phẩm
-            </h4>
+            <h4 className="font-semibold text-text mb-6 text-lg">Sản phẩm</h4>
             <ul className="space-y-3.5">
               <li>
                 <Link
@@ -185,20 +180,9 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Support */}
           <div className="footer-section">
-            <h4 className="font-semibold text-text mb-6 text-lg">
-              Hỗ trợ
-            </h4>
+            <h4 className="font-semibold text-text mb-6 text-lg">Hỗ trợ</h4>
             <ul className="space-y-3.5">
-              <li>
-                <Link
-                  href="#"
-                  className="footer-link text-text-muted font-light text-sm hover:text-primary transition-colors"
-                >
-                  Về chúng tôi
-                </Link>
-              </li>
               <li>
                 <Link
                   href="#"
@@ -223,22 +207,11 @@ export default function Footer() {
                   Chính sách bảo mật
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="#"
-                  className="footer-link text-text-muted font-light text-sm hover:text-primary transition-colors"
-                >
-                  Liên hệ
-                </Link>
-              </li>
             </ul>
           </div>
 
-          {/* Newsletter */}
           <div className="footer-section">
-            <h4 className="font-semibold text-text mb-6 text-lg">
-              Nhận thông tin
-            </h4>
+            <h4 className="font-semibold text-text mb-6 text-lg">Nhận thông tin</h4>
             <p className="text-text-muted font-light text-sm mb-5">
               Đăng ký nhận khuyến mãi, cập nhật sản phẩm mới và thông tin sự kiện.
             </p>
@@ -265,13 +238,12 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Divider */}
         <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent mb-10" />
 
-        {/* Bottom Footer */}
         <div className="footer-bottom flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-text-muted font-light">
           <p>
-            © 2024 Sữa Hạt Handmade. <span className="hidden sm:inline">All rights reserved.</span>
+            © 2024 Sữa Hạt Handmade.{' '}
+            <span className="hidden sm:inline">All rights reserved.</span>
           </p>
           <div className="flex gap-8 md:gap-6">
             <Link
@@ -287,13 +259,6 @@ export default function Footer() {
               Điều khoản sử dụng
             </Link>
           </div>
-        </div>
-
-        {/* Footer bottom accent */}
-        <div className="mt-12 pt-8 text-center">
-          <p className="text-xs uppercase tracking-widest text-text-muted/70 font-semibold">
-            Handmade • Premium • Natural
-          </p>
         </div>
       </div>
     </footer>

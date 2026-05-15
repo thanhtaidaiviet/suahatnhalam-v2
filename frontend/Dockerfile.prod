@@ -9,7 +9,7 @@ COPY . .
 
 # NEXT_PUBLIC_* vars must be available at BUILD time so Next.js can inline
 # them into the client bundle. Pass them via --build-arg or compose `args`.
-ARG NEXT_PUBLIC_API_URL=https://api-prod.suahatnhalam.xyz
+ARG NEXT_PUBLIC_API_URL=
 ARG NEXT_PUBLIC_APP_NAME=E-Commerce
 ARG NEXT_PUBLIC_CDN_URL
 ARG NEXT_PUBLIC_CDN_TYPE=local

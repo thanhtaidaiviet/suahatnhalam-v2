@@ -1,4 +1,4 @@
-﻿const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+﻿const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
 console.log('[cms-api] API_BASE_URL:', API_BASE_URL);
 
@@ -9,6 +9,7 @@ export interface HeroImage {
   title: string;
   titleColor?: string;
   imageUrl: string;
+  mobileImageUrl?: string | null;
   description?: string;
   descriptionColor?: string;
   isActive: boolean;

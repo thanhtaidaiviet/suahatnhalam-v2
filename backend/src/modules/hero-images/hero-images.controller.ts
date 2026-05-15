@@ -48,6 +48,7 @@ export class HeroImagesController {
         title: body.title,
         titleColor: body.titleColor,
         imageUrl,
+        mobileImageUrl: body.mobileImageUrl,
         description: body.description,
         descriptionColor: body.descriptionColor,
         isActive: body.isActive === 'true' || body.isActive === true,

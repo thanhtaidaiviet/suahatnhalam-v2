@@ -22,12 +22,15 @@ export default function HeroImageManager() {
     title: '',
     titleColor: '',
     imageUrl: '',
+    mobileImageUrl: '',
     description: '',
     descriptionColor: '',
     isActive: false,
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [mobileImageFile, setMobileImageFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>('');
+  const [mobilePreviewUrl, setMobilePreviewUrl] = useState<string>('');
 
   const getHeroId = (image: HeroImage) => image._id ?? image.id ?? undefined;
 
@@ -58,17 +61,53 @@ export default function HeroImageManager() {
   };
 
   // Handle file selection
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    target: 'desktop' | 'mobile' = 'desktop'
+  ) => {
     const file = e.target.files?.[0];
     if (file) {
-      setImageFile(file);
+      if (target === 'mobile') {
+        setMobileImageFile(file);
+      } else {
+        setImageFile(file);
+      }
       // Create preview
       const reader = new FileReader();
       reader.onload = (event) => {
-        setPreviewUrl(event.target?.result as string);
+        if (target === 'mobile') {
+          setMobilePreviewUrl(event.target?.result as string);
+        } else {
+          setPreviewUrl(event.target?.result as string);
+        }
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const uploadHeroImage = async (file: File): Promise<string> => {
+    const uploadFormData = new FormData();
+    uploadFormData.append('file', file);
+
+    const uploadResponse = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL || ''}/api/upload/single`,
+      {
+        method: 'POST',
+        body: uploadFormData,
+      }
+    );
+
+    if (!uploadResponse.ok) {
+      const errorData = await uploadResponse.json();
+      throw new Error(
+        errorData.message ||
+          errorData.error ||
+          'Upload file failed'
+      );
+    }
+
+    const uploadData = await uploadResponse.json();
+    return uploadData.cdnUrl || uploadData.url;
   };
 
   // Handle form input change
@@ -95,12 +134,15 @@ export default function HeroImageManager() {
       title: image.title,
       titleColor: image.titleColor || '',
       imageUrl: image.imageUrl,
+      mobileImageUrl: image.mobileImageUrl || '',
       description: image.description || '',
       descriptionColor: image.descriptionColor || '',
       isActive: image.isActive,
     });
     setImageFile(null);
+    setMobileImageFile(null);
     setPreviewUrl(image.imageUrl);
+    setMobilePreviewUrl(image.mobileImageUrl || '');
   };
 
   // Handle reset form
@@ -110,12 +152,15 @@ export default function HeroImageManager() {
       title: '',
       titleColor: '',
       imageUrl: '',
+      mobileImageUrl: '',
       description: '',
       descriptionColor: '',
       isActive: true, // 🔥 Default = true để upload mới tự động hiển thị
     });
     setImageFile(null);
+    setMobileImageFile(null);
     setPreviewUrl('');
+    setMobilePreviewUrl('');
   };
 
   // Handle submit (create or update)
@@ -149,29 +194,15 @@ export default function HeroImageManager() {
       let imageUrl = formData.imageUrl;
       if (imageFile) {
         console.log('Uploading new file:', imageFile.name);
-        const uploadFormData = new FormData();
-        uploadFormData.append('file', imageFile);
+        imageUrl = await uploadHeroImage(imageFile);
+        console.log('Desktop upload response:', imageUrl);
+      }
 
-        const uploadResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/upload/single`,
-          {
-            method: 'POST',
-            body: uploadFormData,
-          }
-        );
-
-        if (!uploadResponse.ok) {
-          const errorData = await uploadResponse.json();
-          throw new Error(
-            errorData.message ||
-              errorData.error ||
-              'Upload file failed'
-          );
-        }
-
-        const uploadData = await uploadResponse.json();
-        imageUrl = uploadData.cdnUrl || uploadData.url;
-        console.log('Upload response:', { cdnUrl: uploadData.cdnUrl, url: uploadData.url });
+      let mobileImageUrl = formData.mobileImageUrl.trim();
+      if (mobileImageFile) {
+        console.log('Uploading new mobile file:', mobileImageFile.name);
+        mobileImageUrl = await uploadHeroImage(mobileImageFile);
+        console.log('Mobile upload response:', mobileImageUrl);
       }
 
       if (!imageUrl || !imageUrl.startsWith('http')) {
@@ -179,10 +210,16 @@ export default function HeroImageManager() {
         return;
       }
 
+      if (mobileImageUrl && !mobileImageUrl.startsWith('http')) {
+        error('URL hình mobile không hợp lệ. Vui lòng upload lại.');
+        return;
+      }
+
       const dataToSubmit = {
         title: formData.title,
         titleColor: formData.titleColor?.trim() ? formData.titleColor.trim() : undefined,
         imageUrl,
+        mobileImageUrl: mobileImageUrl || null,
         description: formData.description,
         descriptionColor: formData.descriptionColor?.trim()
           ? formData.descriptionColor.trim()
@@ -333,7 +370,7 @@ export default function HeroImageManager() {
             <input
               type="file"
               accept="image/*"
-              onChange={handleFileChange}
+              onChange={(e) => handleFileChange(e, 'desktop')}
               className="w-full px-3 py-2 border border-gray-300 rounded mb-2"
             />
             <p className="text-xs text-gray-500 mb-2">
@@ -359,15 +396,59 @@ export default function HeroImageManager() {
             </p>
           </div>
 
+          <div>
+            <label className="block text-sm font-medium mb-1">Hình mobile (tùy chọn)</label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => handleFileChange(e, 'mobile')}
+              className="w-full px-3 py-2 border border-gray-300 rounded mb-2"
+            />
+            <p className="text-xs text-gray-500 mb-2">
+              Khuyến nghị mobile: 1200x1200 px (tỉ lệ 1:1). Nếu bỏ trống, mobile sẽ dùng lại hình desktop.
+            </p>
+
+            <input
+              type="text"
+              placeholder="Hoặc paste CDN URL hình mobile"
+              value={formData.mobileImageUrl}
+              onChange={(e) => {
+                if (!mobileImageFile) {
+                  setFormData((prev) => ({ ...prev, mobileImageUrl: e.target.value }));
+                  setMobilePreviewUrl(e.target.value);
+                }
+              }}
+              disabled={!!mobileImageFile}
+              className="w-full px-3 py-2 border border-gray-300 rounded text-sm disabled:bg-gray-100"
+            />
+            <p className="text-xs text-gray-400 mt-1">
+              Ảnh vuông 1:1 thường lên mobile đẹp hơn vì không bị crop ngang quá nhiều.
+            </p>
+          </div>
+
           {/* Preview */}
-          {previewUrl && (
-            <div>
-              <label className="block text-sm font-medium mb-2">Preview</label>
-              <img
-                src={getImgSrc(previewUrl)}
-                alt="Preview"
-                className="w-full max-h-64 object-cover rounded"
-              />
+          {(previewUrl || mobilePreviewUrl) && (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {previewUrl && (
+                <div>
+                  <label className="block text-sm font-medium mb-2">Preview desktop</label>
+                  <img
+                    src={getImgSrc(previewUrl)}
+                    alt="Preview desktop"
+                    className="w-full aspect-[21/9] object-cover rounded"
+                  />
+                </div>
+              )}
+              {mobilePreviewUrl && (
+                <div>
+                  <label className="block text-sm font-medium mb-2">Preview mobile 1:1</label>
+                  <img
+                    src={getImgSrc(mobilePreviewUrl)}
+                    alt="Preview mobile"
+                    className="w-full max-w-sm aspect-square object-cover rounded"
+                  />
+                </div>
+              )}
             </div>
           )}
 
@@ -443,14 +524,32 @@ export default function HeroImageManager() {
                   {/* Image */}
                   <div className="md:col-span-1">
                     {image.imageUrl ? (
-                      <img
-                        src={getImgSrc(image.imageUrl)}
-                        alt={image.title}
-                        className="w-full h-32 object-cover rounded"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect fill="%23f0f0f0" width="100" height="100"/%3E%3Ctext x="50" y="50" text-anchor="middle" dy=".3em" fill="%23999" font-size="12"%3EInvalid URL%3C/text%3E%3C/svg%3E';
-                        }}
-                      />
+                      <div className="space-y-2">
+                        <div>
+                          <p className="mb-1 text-xs font-medium text-gray-500">Desktop 21:9</p>
+                          <img
+                            src={getImgSrc(image.imageUrl)}
+                            alt={image.title}
+                            className="w-full h-24 object-cover rounded"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect fill="%23f0f0f0" width="100" height="100"/%3E%3Ctext x="50" y="50" text-anchor="middle" dy=".3em" fill="%23999" font-size="12"%3EInvalid URL%3C/text%3E%3C/svg%3E';
+                            }}
+                          />
+                        </div>
+                        {image.mobileImageUrl ? (
+                          <div>
+                            <p className="mb-1 text-xs font-medium text-gray-500">Mobile 1:1</p>
+                            <img
+                              src={getImgSrc(image.mobileImageUrl)}
+                              alt={`${image.title} mobile`}
+                              className="h-24 w-24 object-cover rounded"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect fill="%23f0f0f0" width="100" height="100"/%3E%3Ctext x="50" y="50" text-anchor="middle" dy=".3em" fill="%23999" font-size="12"%3EInvalid URL%3C/text%3E%3C/svg%3E';
+                              }}
+                            />
+                          </div>
+                        ) : null}
+                      </div>
                     ) : (
                       <div className="w-full h-32 bg-red-100 border-2 border-red-300 rounded flex items-center justify-center text-xs text-red-600 text-center p-2">
                         ⚠️ URL không hợp lệ: <br />
@@ -473,6 +572,9 @@ export default function HeroImageManager() {
                       </p>
                     ) : null}
                     <p className="text-sm text-gray-600">{image.description}</p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Mobile: {image.mobileImageUrl ? 'có ảnh riêng 1:1' : 'đang dùng lại ảnh desktop'}
+                    </p>
                     <p className="text-xs text-gray-400 mt-1">
                       ID: {heroId?.slice(0, 8) || 'N/A'}...
                     </p>

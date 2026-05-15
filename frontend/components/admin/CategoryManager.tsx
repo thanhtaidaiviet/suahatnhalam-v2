@@ -18,7 +18,7 @@ interface Category {
   description?: string;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
 function getCategoryId(c: Category): string {
   return (c.id ?? c._id ?? '').toString();
@@ -47,7 +47,7 @@ export default function CategoryManager() {
   const loadCategories = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${API_BASE_URL}/categories`);
+      const res = await fetch(`${API_BASE_URL}/api/categories`);
       const data = await res.json();
       const list: Category[] = Array.isArray(data) ? data : data?.data || [];
       setCategories(list);
@@ -79,7 +79,7 @@ export default function CategoryManager() {
   const handleDelete = async (id: string) => {
     if (!confirm('Bạn chắc chắn muốn xóa danh mục này?')) return;
     try {
-      const res = await fetch(`${API_BASE_URL}/categories/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/categories/${id}`, {
         method: 'DELETE',
         headers: authHeaders(),
       });
@@ -107,7 +107,7 @@ export default function CategoryManager() {
       };
 
       if (editingId) {
-        const res = await fetch(`${API_BASE_URL}/categories/${editingId}`, {
+        const res = await fetch(`${API_BASE_URL}/api/categories/${editingId}`, {
           method: 'PUT',
           headers: authHeaders(),
           body: JSON.stringify(payload),
@@ -115,7 +115,7 @@ export default function CategoryManager() {
         if (!res.ok) throw new Error('Update failed');
         success('Cập nhật danh mục thành công!');
       } else {
-        const res = await fetch(`${API_BASE_URL}/categories`, {
+        const res = await fetch(`${API_BASE_URL}/api/categories`, {
           method: 'POST',
           headers: authHeaders(),
           body: JSON.stringify(payload),

@@ -5,7 +5,7 @@ import { OrdersService } from './orders.service';
 import { CreateOrderDto } from './dto/order.dto';
 
 @ApiTags('Checkout')
-@Controller('checkout')
+@Controller(['checkout', 'api/checkout'])
 export class CheckoutController {
   constructor(private readonly ordersService: OrdersService) {}
 

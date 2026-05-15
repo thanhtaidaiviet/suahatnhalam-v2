@@ -11,6 +11,7 @@ interface HeroImage {
   title: string;
   titleColor?: string | null;
   imageUrl: string;
+  mobileImageUrl?: string | null;
   description?: string | null;
   descriptionColor?: string | null;
   isActive: boolean;
@@ -20,7 +21,7 @@ export default function HeroSection() {
   const [heroImages, setHeroImages] = useState<HeroImage[]>([]);
   const [loading, setLoading] = useState(true);
   const heroFrameClass =
-    'relative w-full overflow-hidden aspect-[4/5] min-h-[420px] sm:aspect-[21/9] sm:min-h-[360px] lg:min-h-[420px]';
+    'relative w-full overflow-hidden aspect-square sm:aspect-[21/9] sm:min-h-[360px] lg:min-h-[420px]';
   
   // Initialize Embla Carousel (loop active)
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'start' });
@@ -31,7 +32,7 @@ export default function HeroSection() {
     
     const fetchHeroImages = async () => {
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
         // force bypass cache on client side
         const res = await fetch(`${baseUrl}/api/hero-images/active?t=${Date.now()}`);
         if (!res.ok) throw new Error('Failed to fetch banner');
@@ -151,21 +152,26 @@ export default function HeroSection() {
 
   const HeroImageLayer = ({
     src,
+    mobileSrc,
     alt,
     eager = false,
   }: {
     src: string;
+    mobileSrc?: string | null;
     alt: string;
     eager?: boolean;
   }) => (
     <>
-      <img
-        src={src}
-        alt={alt}
-        className="absolute inset-0 h-full w-full object-cover object-center"
-        loading={eager ? 'eager' : 'lazy'}
-        decoding="async"
-      />
+      <picture>
+        {mobileSrc?.trim() ? <source media="(max-width: 639px)" srcSet={mobileSrc} /> : null}
+        <img
+          src={src}
+          alt={alt}
+          className="absolute inset-0 h-full w-full object-cover object-center"
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      </picture>
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/35 via-black/10 to-transparent md:hidden" />
     </>
   );
@@ -183,6 +189,7 @@ export default function HeroSection() {
           />
           <HeroImageLayer
             src={heroImages[0].imageUrl}
+            mobileSrc={heroImages[0].mobileImageUrl}
             alt={heroImages[0].title || 'Hero Banner'}
             eager
           />
@@ -211,6 +218,7 @@ export default function HeroSection() {
               />
               <HeroImageLayer
                 src={image.imageUrl}
+                mobileSrc={image.mobileImageUrl}
                 alt={image.title || `Hero Banner ${index + 1}`}
                 eager={index === 0}
               />

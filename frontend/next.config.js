@@ -150,8 +150,8 @@ const nextConfig = {
   // ENVIRONMENT VARIABLES
   // ============================================
   env: {
-    // If not provided, detect based on NODE_ENV. In prod, use the real API domain.
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? 'https://api-prod.suahatnhalam.xyz' : 'http://localhost:3001'),
+    // In production, prefer same-origin API paths through nginx (/api/...).
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001'),
     NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME || 'E-Commerce',
     // CDN Configuration
     NEXT_PUBLIC_CDN_URL: process.env.NEXT_PUBLIC_CDN_URL || '',

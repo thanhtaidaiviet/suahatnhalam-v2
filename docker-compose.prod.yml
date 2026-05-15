@@ -55,8 +55,8 @@ services:
       dockerfile: Dockerfile.prod
       args:
         # NEXT_PUBLIC_* must be passed at BUILD time, not runtime.
-        # Use /api for same-origin requests through nginx proxy
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api}
+        # Empty API URL makes browser requests same-origin: /api/...
+        NEXT_PUBLIC_API_URL: ""
         NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-E-Commerce Platform}
         NEXT_PUBLIC_CDN_URL: ${NEXT_PUBLIC_CDN_URL:-https://pub-80f363568dc644c4ab21965e90acf1e3.r2.dev}
         NEXT_PUBLIC_CDN_TYPE: ${NEXT_PUBLIC_CDN_TYPE:-r2}
@@ -108,4 +108,3 @@ networks:
 volumes:
   postgres_data:
     driver: local
-

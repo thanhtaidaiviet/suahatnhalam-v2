@@ -15,7 +15,7 @@ export default function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text">
       {!isAdmin && <Header />}
-      <main className={`flex-1 w-full relative ${!isAdmin && pathname !== '/' ? 'pt-20 md:pt-24' : ''}`}>
+      <main className={`flex-1 w-full relative ${!isAdmin && pathname !== '/' ? 'pt-20' : ''}`}>
         {children}
       </main>
     </div>

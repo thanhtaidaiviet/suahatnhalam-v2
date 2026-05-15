@@ -6,7 +6,7 @@ import { JwtGuard } from './guards/jwt.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
 @ApiTags('Auth')
-@Controller('auth')
+@Controller(['auth', 'api/auth'])
 export class AuthController {
   constructor(private authService: AuthService) {}
 
