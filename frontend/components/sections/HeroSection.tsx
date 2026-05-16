@@ -130,7 +130,7 @@ export default function HeroSection() {
 
     return (
       <div
-        className="absolute inset-x-0 bottom-0 z-10 px-4 pb-5 pt-24 sm:p-5 md:inset-10 md:flex md:items-center"
+        className="absolute z-10 hidden md:inset-10 md:flex md:items-center"
         style={overlayColors}
       >
         <div className="mx-auto w-full max-w-[24rem] md:ml-4 md:max-w-2xl lg:ml-14">
@@ -181,7 +181,7 @@ export default function HeroSection() {
           decoding="async"
         />
       </picture>
-      <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/35 via-black/10 to-transparent md:hidden" />
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/25 to-transparent md:hidden" />
     </>
   );
 
@@ -253,7 +253,7 @@ export default function HeroSection() {
       </button>
 
       {/* Pagination Dots */}
-      <div className="absolute left-1/2 top-3 z-10 flex -translate-x-1/2 gap-2 sm:bottom-4 sm:top-auto">
+      <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-2 sm:bottom-4">
         {heroImages.map((_, index) => (
           <button
             key={index}
