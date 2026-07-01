@@ -3,6 +3,7 @@ import { Inter, Phudu, Outfit } from "next/font/google";
 import "./globals.css";
 import Layout from "@/components/layout/Layout";
 import ToastProvider from "@/components/common/ToastProvider";
+import Script from "next/script";
 
 const logoIconUrl = "https://pub-80f363568dc644c4ab21965e90acf1e3.r2.dev/IconSuaHatNhaLam.png";
 const faviconUrl = "/favicon.png";
@@ -40,6 +41,9 @@ export const metadata: Metadata = {
     shortcut: faviconIcoUrl,
     apple: logoIconUrl,
   },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "",
+  },
 };
 
 export default function RootLayout({
@@ -47,6 +51,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID || "G-K2E2H0L3SQ";
+
   return (
     <html lang="vi" className={`${fontPrimary.variable} ${fontSecondary.variable} ${fontFallback.variable}`}>
       <body className="font-secondary">
@@ -54,7 +60,26 @@ export default function RootLayout({
         <Layout>
           {children}
         </Layout>
+
+        {/* Google Analytics (gtag.js) */}
+        {gaId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${gaId}');
+              `}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );
 }
+

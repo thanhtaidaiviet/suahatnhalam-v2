@@ -62,12 +62,18 @@ services:
       args:
         NEXT_PUBLIC_API_URL: http://localhost:3001
         NEXT_PUBLIC_APP_NAME: E-Commerce Platform
+        NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-G-K2E2H0L3SQ}
+        NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://suahatnhalam.xyz}
     container_name: ecommerce-frontend
     ports:
       - '3000:3000'
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:3001
       NEXT_PUBLIC_APP_NAME: E-Commerce Platform
+      NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-G-K2E2H0L3SQ}
+      NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://suahatnhalam.xyz}
     depends_on:
       - backend
     networks:
