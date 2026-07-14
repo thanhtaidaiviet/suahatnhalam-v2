@@ -110,8 +110,8 @@ html {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(25vw, 330px);
-  height: min(66vh, 590px);
+  width: min(28vw, 380px);
+  height: min(72vh, 650px);
   opacity: var(--bottle-opacity);
   filter: blur(var(--bottle-blur));
   transform: translate3d(calc(-50% + var(--bottle-x)), -50%, 0) scale(var(--bottle-scale)) rotate(var(--bottle-rotate));
@@ -238,14 +238,14 @@ html {
 }
 
 @media (max-width: 1023px) {
-  .story-bottle { top: 56%; width: min(40vw, 270px); height: min(52vh, 480px); }
+  .story-bottle { top: 56%; width: min(44vw, 300px); height: min(56vh, 520px); }
   .story-bottle[data-position='previous'] { --bottle-x: -175px; }
   .story-bottle[data-position='next'] { --bottle-x: 175px; }
 }
 
 @media (max-width: 639px) {
   .story-grid { background-size: 48px 48px; }
-  .story-bottle { top: 53%; width: 52vw; height: 42vh; }
+  .story-bottle { top: 53%; width: 56vw; height: 45vh; }
   .story-bottle[data-position='previous'] { --bottle-x: -130px; --bottle-scale: 0.58; --bottle-opacity: 0.28; --bottle-blur: 2px; }
   .story-bottle[data-position='next'] { --bottle-x: 130px; --bottle-scale: 0.58; --bottle-opacity: 0.34; --bottle-blur: 2px; }
   .story-bottle[data-position='hidden-left'] { --bottle-x: -260px; }

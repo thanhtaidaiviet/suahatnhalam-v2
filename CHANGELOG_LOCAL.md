@@ -1,5 +1,12 @@
 # Ghi chú thay đổi local
 
+## Tăng kích thước chai sữa trong Hero — 2026-07-14
+
+- Tăng nhẹ khung hiển thị chai sữa active trong Hero Product Scrollytelling trên desktop, tablet và mobile để hình ảnh cân đối hơn với phần nội dung.
+- Giữ nguyên vị trí, hiệu ứng chuyển sản phẩm và tỷ lệ `object-fit: contain` để ảnh không bị méo hoặc cắt.
+- Kiểm tra local: frontend type-check và production build đạt; Hero hiển thị gọn, không tràn khung ở desktop 1280×720 và mobile 390×844.
+- Môi trường bàn giao: dev; production chưa thay đổi và đang chờ người dùng duyệt bản dev.
+
 ## Nâng giới hạn upload ảnh lên 10 MB — 2026-07-14
 
 - Cấu hình Nginx cho phép request upload tối đa 10 MB trên domain dev.
