@@ -25,6 +25,12 @@ export class HeroImage {
   @Column({ type: 'text', nullable: true })
   descriptionColor?: string | null;
 
+  @Column({ type: 'text', nullable: true })
+  backgroundColor?: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  accentColor?: string | null;
+
   @Index()
   @Column({ type: 'boolean', default: true })
   isActive!: boolean;

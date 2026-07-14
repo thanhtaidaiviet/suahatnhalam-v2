@@ -12,6 +12,8 @@ export interface HeroImage {
   mobileImageUrl?: string | null;
   description?: string;
   descriptionColor?: string;
+  backgroundColor?: string;
+  accentColor?: string;
   isActive: boolean;
 }
 

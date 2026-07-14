@@ -1,0 +1,101 @@
+services:
+  postgres-dev:
+    image: postgres:16-alpine
+    container_name: ecommerce-postgres-dev
+    restart: unless-stopped
+    ports:
+      - "${POSTGRES_PORT_DEV:-5433}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER_DEV:-postgres_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD_DEV:-postgres_dev}
+      POSTGRES_DB: ${POSTGRES_DB_DEV:-ecommerce_dev}
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+    networks:
+      - ecommerce-network
+
+  redis-dev:
+    image: redis:7-alpine
+    container_name: ecommerce-redis-dev
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT_DEV:-6380}:6379"
+    networks:
+      - ecommerce-network
+
+  backend-dev:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: ecommerce-backend-dev:local
+    container_name: ecommerce-backend-dev
+    restart: unless-stopped
+    command: npm run start:dev
+    env_file:
+      - ./backend/.env.dev
+    expose:
+      - "3001"
+    ports: []
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
+      DATABASE_URL: postgres://postgres_dev:postgres_dev@postgres-dev:5432/ecommerce_dev
+      REDIS_URL: redis://redis-dev:6379
+    depends_on:
+      - postgres-dev
+      - redis-dev
+    volumes:
+      - ./backend:/app
+      - backend_node_modules_dev:/app/node_modules
+    networks:
+      - ecommerce-network
+
+  frontend-dev:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        NEXT_PUBLIC_API_URL: ""
+        NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME_DEV:-E-Commerce Platform (Dev)}
+        NEXT_PUBLIC_CDN_URL: ${NEXT_PUBLIC_CDN_URL_DEV:-https://pub-80f363568dc644c4ab21965e90acf1e3.r2.dev}
+        NEXT_PUBLIC_CDN_TYPE: ${NEXT_PUBLIC_CDN_TYPE_DEV:-r2}
+        NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID_DEV}
+        NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION_DEV}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL_DEV:-https://dev.suahatnhalam.xyz}
+    image: ecommerce-frontend-dev:local
+    container_name: ecommerce-frontend-dev
+    restart: unless-stopped
+    expose:
+      - "3000"
+    ports: []
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID_DEV}
+      NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION_DEV}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL_DEV:-https://dev.suahatnhalam.xyz}
+    depends_on:
+      - backend-dev
+    volumes: []
+    networks:
+      - ecommerce-network
+
+  cloudflared-dev:
+    image: cloudflare/cloudflared:latest
+    container_name: ecommerce-cloudflared-dev
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN_DEV}
+    networks:
+      - ecommerce-network
+
+networks:
+  ecommerce-network:
+    name: suahatnhalam-main_ecommerce-network
+    external: true
+
+volumes:
+  postgres_data_dev:
+    driver: local
+  backend_node_modules_dev:
+    driver: local

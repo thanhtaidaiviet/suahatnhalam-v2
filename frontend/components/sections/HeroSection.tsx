@@ -14,6 +14,8 @@ interface HeroImage {
   mobileImageUrl?: string | null;
   description?: string | null;
   descriptionColor?: string | null;
+  backgroundColor?: string | null;
+  accentColor?: string | null;
   isActive: boolean;
 }
 

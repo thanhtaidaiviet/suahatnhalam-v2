@@ -24,6 +24,14 @@ export class CreateHeroImageDto {
   descriptionColor?: string;
 
   @IsOptional()
+  @IsString()
+  backgroundColor?: string;
+
+  @IsOptional()
+  @IsString()
+  accentColor?: string;
+
+  @IsOptional()
   @IsBoolean()
   isActive?: boolean;
 }
@@ -52,6 +60,14 @@ export class UpdateHeroImageDto {
   @IsOptional()
   @IsString()
   descriptionColor?: string;
+
+  @IsOptional()
+  @IsString()
+  backgroundColor?: string;
+
+  @IsOptional()
+  @IsString()
+  accentColor?: string;
 
   @IsOptional()
   @IsBoolean()

@@ -25,6 +25,8 @@ export default function HeroImageManager() {
     mobileImageUrl: '',
     description: '',
     descriptionColor: '',
+    backgroundColor: '',
+    accentColor: '',
     isActive: false,
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -137,6 +139,8 @@ export default function HeroImageManager() {
       mobileImageUrl: image.mobileImageUrl || '',
       description: image.description || '',
       descriptionColor: image.descriptionColor || '',
+      backgroundColor: image.backgroundColor || '',
+      accentColor: image.accentColor || '',
       isActive: image.isActive,
     });
     setImageFile(null);
@@ -155,6 +159,8 @@ export default function HeroImageManager() {
       mobileImageUrl: '',
       description: '',
       descriptionColor: '',
+      backgroundColor: '',
+      accentColor: '',
       isActive: true, // 🔥 Default = true để upload mới tự động hiển thị
     });
     setImageFile(null);
@@ -223,6 +229,12 @@ export default function HeroImageManager() {
         description: formData.description,
         descriptionColor: formData.descriptionColor?.trim()
           ? formData.descriptionColor.trim()
+          : undefined,
+        backgroundColor: formData.backgroundColor?.trim()
+          ? formData.backgroundColor.trim()
+          : undefined,
+        accentColor: formData.accentColor?.trim()
+          ? formData.accentColor.trim()
           : undefined,
         isActive: formData.isActive,
       };
@@ -364,6 +376,54 @@ export default function HeroImageManager() {
             </p>
           </div>
 
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label className="block text-sm font-medium mb-1">Màu Nền Hero</label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={formData.backgroundColor?.trim() || '#fbfaf3'}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, backgroundColor: e.target.value }))
+                  }
+                  className="h-10 w-12 rounded border border-gray-300 p-0"
+                  aria-label="Chọn màu nền hero"
+                />
+                <input
+                  type="text"
+                  name="backgroundColor"
+                  value={formData.backgroundColor}
+                  onChange={handleInputChange}
+                  placeholder="#fbfaf3"
+                  className="flex-1 rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">Màu Điểm Nhấn</label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={formData.accentColor?.trim() || '#7d7d23'}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, accentColor: e.target.value }))
+                  }
+                  className="h-10 w-12 rounded border border-gray-300 p-0"
+                  aria-label="Chọn màu điểm nhấn hero"
+                />
+                <input
+                  type="text"
+                  name="accentColor"
+                  value={formData.accentColor}
+                  onChange={handleInputChange}
+                  placeholder="#7d7d23"
+                  className="flex-1 rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+          </div>
+
           {/* File upload */}
           <div>
             <label className="block text-sm font-medium mb-1">Hình Ảnh (Upload hoặc Paste CDN URL)</label>
@@ -374,7 +434,7 @@ export default function HeroImageManager() {
               className="w-full px-3 py-2 border border-gray-300 rounded mb-2"
             />
             <p className="text-xs text-gray-500 mb-2">
-              ✓ Chỉ 1 hình | Kích thước khuyến nghị: 2100x900 px (tỉ lệ 21:9) | Định dạng: JPG, PNG, WebP (Tối đa 50MB)
+              ✓ Khuyến nghị: ảnh chai/sản phẩm nền trong suốt, PNG hoặc WebP, khoảng 1200x1600 px (tối đa 50MB)
             </p>
             
             {/* Manual CDN URL input - fallback option */}
@@ -571,6 +631,22 @@ export default function HeroImageManager() {
                         Màu nội dung: <code>{image.descriptionColor}</code>
                       </p>
                     ) : null}
+                    <div className="mt-2 flex flex-wrap gap-3 text-xs text-gray-500">
+                      <span className="inline-flex items-center gap-1">
+                        <i
+                          className="h-3 w-3 rounded-full border border-gray-300"
+                          style={{ backgroundColor: image.backgroundColor || '#fbfaf3' }}
+                        />
+                        Nền: <code>{image.backgroundColor || 'mặc định'}</code>
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <i
+                          className="h-3 w-3 rounded-full border border-gray-300"
+                          style={{ backgroundColor: image.accentColor || '#7d7d23' }}
+                        />
+                        Điểm nhấn: <code>{image.accentColor || 'mặc định'}</code>
+                      </span>
+                    </div>
                     <p className="text-sm text-gray-600">{image.description}</p>
                     <p className="text-xs text-gray-500 mt-1">
                       Mobile: {image.mobileImageUrl ? 'có ảnh riêng 1:1' : 'đang dùng lại ảnh desktop'}

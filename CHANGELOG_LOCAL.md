@@ -1,5 +1,40 @@
 # Ghi chú thay đổi local
 
+## Chai sữa sticky theo 3 nhịp — 2026-07-14
+
+- Nâng cấp section `#chon-nhip` thành một timeline sticky liên tục: chai đi lên khi vào section, lướt nhẹ qua trái/phải theo ba nhịp và hạ xuống khi thoát section.
+- Crossfade ba lớp sản phẩm tại cùng một vị trí, đồng bộ màu nền, quầng sáng, hạt trang trí, số thứ tự và nội dung theo tiến độ cuộn.
+- Dùng ảnh sản phẩm thật từ CMS khi có dữ liệu; tự rơi về chai minh họa CSS khi local không kết nối được API.
+- Tối ưu mobile: rút ngắn chiều dài section, giữ nội dung phía trên và chai sticky trong vùng thấp của màn hình, ẩn particle để tránh rối.
+- Kiểm tra local: `npm run type-check` đạt; kiểm tra trực tiếp desktop qua đủ 3 nhịp và mobile 390x844 đạt; console không có lỗi runtime từ section.
+- Chỉ cập nhật local; dev và production chưa thay đổi.
+
+## Hero Product Scrollytelling Carousel — 2026-07-14
+
+- Thay Hero đầu trang bằng carousel scrollytelling toàn màn hình: chai active ở giữa, chai trước/sau thu nhỏ, mờ và trượt ngang khi cuộn.
+- Đồng bộ tiêu đề, mô tả, màu nền, màu chữ, màu điểm nhấn và ảnh desktop/mobile theo từng Hero đang active trong Admin.
+- Thêm nút Previous/Next, thanh tiến độ có thể bấm và cuộn mượt đến đúng sản phẩm; hỗ trợ `prefers-reduced-motion`.
+- Khi local chưa có dữ liệu Hero, tự hiển thị 5 vị mẫu bằng chai CSS để có thể xem và kiểm tra hiệu ứng ngay.
+- Tách phần trình bày mới sang `frontend/components/sections/ProductStoryHero.tsx`; các section còn lại trên trang chủ giữ nguyên.
+- Chuyển CSS animation của Footer sang stylesheet global để loại bỏ lỗi hydration làm Hero chớp sai bố cục lúc tải trang.
+- Kiểm tra local: frontend type-check và production build đạt; Hero desktop/mobile, chuyển sản phẩm, đổi màu và nút điều hướng hoạt động; console không còn lỗi hydration.
+- Chỉ cập nhật local; dev và production chưa thay đổi.
+
+## Hero đầu trang lấy ảnh và màu từ Admin — 2026-07-14
+
+- Kết nối đúng hero “Không phải một ngày bình thường” với dữ liệu Hero Section trong admin.
+- Mỗi mục hero có thể chỉnh ảnh desktop, ảnh mobile, tiêu đề, mô tả, màu nền, màu điểm nhấn và màu chữ.
+- Khi có nhiều mục đang kích hoạt, cuộn trong hero sẽ đổi ảnh và bảng màu; một mục thì hero giữ chiều cao bình thường.
+- Bổ sung hai trường `backgroundColor` và `accentColor` cho API/database hero image.
+- Chỉ cập nhật và kiểm tra local; dev và production chưa thay đổi.
+
+## Hero chai sữa đổi màu theo sản phẩm — 2026-07-14
+
+- Nâng cấp vùng scrollytelling trên trang chủ: khi cuộn sang sản phẩm tiếp theo, ảnh chai, màu nền và quầng sáng đổi đồng bộ theo từng bảng màu.
+- Bổ sung bảng màu riêng cho 6 sản phẩm đầu; hero dùng chai minh họa CSS để luôn có đúng hình chai và đổi đồng bộ màu nắp, nhãn, phần sữa cùng tên sản phẩm từ CMS.
+- Hiển thị hiệu ứng chai ở chế độ nền nhẹ trên mobile và đầy đủ ở desktop.
+- Chỉ cập nhật local; dev và production không thay đổi.
+
 ## Đồng bộ trang chủ local với dev — 2026-07-13
 
 - Đã khôi phục chính xác `frontend/app/page.tsx` và component trang chủ theo frontend dev đang chạy.
