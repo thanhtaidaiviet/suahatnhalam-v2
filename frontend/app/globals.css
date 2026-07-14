@@ -165,6 +165,8 @@ html {
 .story-bottle-image {
   object-fit: contain;
   filter: drop-shadow(0 34px 30px rgba(32, 24, 18, 0.24));
+  transform: scale(1.35);
+  transform-origin: center;
 }
 
 .story-bottle-shell {
@@ -246,6 +248,7 @@ html {
 @media (max-width: 639px) {
   .story-grid { background-size: 48px 48px; }
   .story-bottle { top: 53%; width: 56vw; height: 45vh; }
+  .story-bottle-image { transform: scale(1.25); }
   .story-bottle[data-position='previous'] { --bottle-x: -130px; --bottle-scale: 0.58; --bottle-opacity: 0.28; --bottle-blur: 2px; }
   .story-bottle[data-position='next'] { --bottle-x: 130px; --bottle-scale: 0.58; --bottle-opacity: 0.34; --bottle-blur: 2px; }
   .story-bottle[data-position='hidden-left'] { --bottle-x: -260px; }

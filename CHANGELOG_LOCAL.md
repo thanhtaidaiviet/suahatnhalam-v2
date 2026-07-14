@@ -1,5 +1,13 @@
 # Ghi chú thay đổi local
 
+## Phóng lớn ảnh chai thật và dùng dữ liệu dev khi kiểm tra local — 2026-07-14
+
+- Phóng riêng ảnh chai thật trong Hero thêm 35% trên desktop/tablet và 25% trên mobile để bù khoảng trắng của file ảnh vuông từ CMS; chai minh họa CSS không bị ảnh hưởng.
+- `frontend-local` mặc định đọc API dev để kiểm tra đúng dữ liệu Hero/sản phẩm đang dùng; có thể đặt `NEXT_PUBLIC_API_URL_LOCAL=http://localhost:3301` khi cần quay về backend local.
+- Kiểm tra local bằng dữ liệu Hero/sản phẩm từ dev: ảnh chai thật hiển thị cân đối, không bị cắt ở desktop 1280×720 và mobile 390×844; console không có lỗi.
+- Frontend production build và type-check đều đạt; build vẫn ghi cảnh báo sitemap đã có do thiếu API URL tuyệt đối trong môi trường build local.
+- Môi trường bàn giao: dev; production chưa thay đổi và đang chờ người dùng duyệt bản dev.
+
 ## Tăng kích thước chai sữa trong Hero — 2026-07-14
 
 - Tăng nhẹ khung hiển thị chai sữa active trong Hero Product Scrollytelling trên desktop, tablet và mobile để hình ảnh cân đối hơn với phần nội dung.

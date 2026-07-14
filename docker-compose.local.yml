@@ -50,13 +50,13 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: http://localhost:3301
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL_LOCAL:-https://dev.suahatnhalam.xyz}
         NEXT_PUBLIC_APP_NAME: E-Commerce Platform Local
     container_name: ecommerce-frontend-local
     ports:
       - '3300:3000'
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:3301
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL_LOCAL:-https://dev.suahatnhalam.xyz}
       NEXT_PUBLIC_APP_NAME: E-Commerce Platform Local
     depends_on:
       - backend-local
