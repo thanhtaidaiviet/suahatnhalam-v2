@@ -1,5 +1,12 @@
 # Ghi chú thay đổi local
 
+## Giữ nét ảnh chai khi phóng lớn — 2026-07-14
+
+- Thay cách phóng ảnh chai từ `transform: scale()` sang render trực tiếp khung ảnh ở 135% trên desktop/tablet và 125% trên mobile.
+- Giữ nguyên kích thước nhìn thấy và vị trí chai, hạn chế trình duyệt raster hóa lớp ảnh nhỏ rồi nội suy phóng lớn gây mờ.
+- Kiểm tra local với dữ liệu dev: nắp và nhãn chai nét hơn, desktop/mobile không bị cắt và console không có lỗi; frontend production build và type-check đều đạt.
+- Môi trường bàn giao: dev; production chưa thay đổi và đang chờ người dùng duyệt bản dev.
+
 ## Phóng lớn ảnh chai thật và dùng dữ liệu dev khi kiểm tra local — 2026-07-14
 
 - Phóng riêng ảnh chai thật trong Hero thêm 35% trên desktop/tablet và 25% trên mobile để bù khoảng trắng của file ảnh vuông từ CMS; chai minh họa CSS không bị ảnh hưởng.

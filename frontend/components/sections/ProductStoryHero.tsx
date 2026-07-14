@@ -234,8 +234,8 @@ export default function ProductStoryHero({
         .story-bottle[data-position='next'] { --bottle-x: 260px; --bottle-scale: .66; --bottle-opacity: .42; --bottle-blur: 4px; --bottle-rotate: 5deg; z-index:1; }
         .story-bottle[data-position='hidden-left'] { --bottle-x: -470px; --bottle-scale: .45; --bottle-opacity: 0; --bottle-blur: 8px; z-index:0; }
         .story-bottle[data-position='hidden-right'] { --bottle-x: 470px; --bottle-scale: .45; --bottle-opacity: 0; --bottle-blur: 8px; z-index:0; }
-        .story-bottle-picture,.story-bottle-image { display:block; width:100%; height:100%; }
-        .story-bottle-image { object-fit:contain; filter:drop-shadow(0 34px 30px rgba(32,24,18,.24)); transform:scale(1.35); transform-origin:center; }
+        .story-bottle-picture { display:block; width:135%; height:135%; margin:-17.5%; }
+        .story-bottle-image { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 34px 30px rgba(32,24,18,.24)); }
         .story-bottle-shell { position:relative; width:72%; height:88%; margin:9% auto 0; border:2px solid rgba(255,255,255,.78); border-radius:52px 52px 38px 38px; background:linear-gradient(90deg,rgba(255,255,255,.72),color-mix(in srgb,var(--story-milk) 84%,white) 48%,rgba(255,255,255,.72)); box-shadow:inset -24px 0 36px color-mix(in srgb,var(--story-accent) 14%,transparent),0 36px 42px rgba(35,27,21,.22); }
         .story-bottle-cap { position:absolute; left:30%; top:-8%; width:40%; height:11%; border-radius:13px 13px 5px 5px; background:var(--story-accent); box-shadow:inset 0 7px rgba(255,255,255,.18); }
         .story-bottle-shine { position:absolute; left:12%; top:8%; width:10%; height:68%; border-radius:999px; background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.06)); filter:blur(2px); }
@@ -251,7 +251,7 @@ export default function ProductStoryHero({
         @media (max-width: 639px) {
           .story-grid { background-size:48px 48px; }
           .story-bottle { width:56vw; height:45vh; top:53%; }
-          .story-bottle-image { transform:scale(1.25); }
+          .story-bottle-picture { width:125%; height:125%; margin:-12.5%; }
           .story-bottle[data-position='previous'] { --bottle-x:-130px; --bottle-scale:.58; --bottle-opacity:.28; --bottle-blur:2px; }
           .story-bottle[data-position='next'] { --bottle-x:130px; --bottle-scale:.58; --bottle-opacity:.34; --bottle-blur:2px; }
           .story-bottle[data-position='hidden-left'] { --bottle-x:-260px; }
