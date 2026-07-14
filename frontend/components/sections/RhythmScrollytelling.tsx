@@ -3,12 +3,11 @@
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, Check, Plus, ShoppingBag, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { heroImagesApi, productsApi, type HeroImage, type Product as CmsProduct } from '@/lib/api/cms-api';
+import { productsApi, type Product as CmsProduct } from '@/lib/api/cms-api';
 import { resolveImageUrl } from '@/lib/utils/resolve-image-url';
 import { formatVnd } from '@/lib/utils/format-vnd';
 import { useCartStore } from '@/store/cart';
 import type { Product } from '@/types';
-import type { CSSProperties } from 'react';
 
 const moods = [
   {
@@ -92,30 +91,8 @@ function ProductVisual({ product, priority = false }: { product?: CmsProduct; pr
   );
 }
 
-function HeroVisual({ hero, product }: { hero?: HeroImage | null; product?: CmsProduct }) {
-  const desktop = resolveImageUrl(hero?.imageUrl || product?.images?.[0]?.url);
-  const mobile = resolveImageUrl(hero?.mobileImageUrl || '');
-
-  if (!desktop) return <ProductVisual product={product} priority />;
-
-  return (
-    <picture>
-      {mobile ? <source media="(max-width: 767px)" srcSet={mobile} /> : null}
-      <img
-        src={desktop}
-        alt={hero?.title || product?.name || 'Sữa hạt Nhà Làm'}
-        className="h-full w-full object-contain drop-shadow-[0_28px_28px_rgba(31,31,22,0.18)]"
-        loading="eager"
-      />
-    </picture>
-  );
-}
-
-const stripHtml = (value?: string) => (value || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-
 export default function RhythmScrollytelling() {
   const [products, setProducts] = useState<CmsProduct[]>([]);
-  const [hero, setHero] = useState<HeroImage | null>(null);
   const [activeMood, setActiveMood] = useState(0);
   const [addedId, setAddedId] = useState('');
   const moodRef = useRef<HTMLElement>(null);
@@ -123,66 +100,20 @@ export default function RhythmScrollytelling() {
 
   useEffect(() => {
     let alive = true;
-    Promise.allSettled([productsApi.getAll(), heroImagesApi.getActive()]).then(([productResult, heroResult]) => {
-      if (!alive) return;
-      if (productResult.status === 'fulfilled') {
-        const response = productResult.value;
+    productsApi
+      .getAll()
+      .then((response) => {
+        if (!alive) return;
         const list = Array.isArray(response)
           ? response
           : (response as unknown as { data?: CmsProduct[] })?.data || [];
-        setProducts(list.filter((product) => product && product.name).slice(0, 12));
-      } else {
-        setProducts([]);
-      }
-      if (heroResult.status === 'fulfilled') {
-        const response = heroResult.value;
-        const list = Array.isArray(response)
-          ? response
-          : (response as unknown as { data?: HeroImage[] })?.data || [];
-        setHero(list[0] || null);
-      } else {
-        setHero(null);
-      }
-    });
+        setProducts(list.filter((product) => product && product.name).slice(0, 8));
+      })
+      .catch(() => setProducts([]));
     return () => {
       alive = false;
     };
   }, []);
-
-  const stories = useMemo(() => {
-    const configured = products
-      .filter((product) => product.attributes?.home?.enabled !== false)
-      .sort((a, b) => (a.attributes?.home?.order ?? 0) - (b.attributes?.home?.order ?? 0));
-
-    if (!configured.length) return moods.map((mood) => ({
-      ...mood,
-      product: undefined as CmsProduct | undefined,
-      theme: {
-        backgroundColor: '#F2F0E4',
-        backgroundSoft: '#E6E8C7',
-        accentColor: '#7D7D23',
-        textColor: '#1F1F16',
-      },
-    }));
-
-    return configured.map((product, index) => {
-      const home = product.attributes?.home;
-      const fallback = moods[index % moods.length];
-      return {
-        kicker: home?.kicker || product.subtitle || fallback.kicker,
-        title: product.name,
-        copy: stripHtml(product.description) || product.subtitle || fallback.copy,
-        note: home?.note || 'Tươi · nguyên bản · theo mẻ',
-        product,
-        theme: {
-          backgroundColor: home?.backgroundColor || '#F2F0E4',
-          backgroundSoft: home?.backgroundSoft || '#E6E8C7',
-          accentColor: home?.accentColor || '#7D7D23',
-          textColor: home?.textColor || '#1F1F16',
-        },
-      };
-    });
-  }, [products]);
 
   useEffect(() => {
     const section = moodRef.current;
@@ -192,32 +123,16 @@ export default function RhythmScrollytelling() {
       const rect = section.getBoundingClientRect();
       const travel = Math.max(1, rect.height - window.innerHeight);
       const progress = Math.min(0.999, Math.max(0, -rect.top / travel));
-      setActiveMood(Math.min(stories.length - 1, Math.floor(progress * stories.length)));
+      setActiveMood(Math.min(moods.length - 1, Math.floor(progress * moods.length)));
     };
 
     update();
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
-  }, [stories.length]);
+  }, []);
 
-  const activeStory = stories[activeMood] || stories[0];
-  const featured = activeStory?.product || products[activeMood % Math.max(products.length, 1)];
+  const featured = products[activeMood % Math.max(products.length, 1)];
   const catalog = useMemo(() => products.slice(0, 6), [products]);
-
-  const heroTheme = {
-    backgroundColor: hero?.settings?.backgroundColor || '#FBFAF3',
-    backgroundSoft: hero?.settings?.backgroundSoft || '#E6E8C7',
-    accentColor: hero?.settings?.accentColor || '#7D7D23',
-    glowColor: hero?.settings?.glowColor || '#7D7D23',
-  };
-  const storyTheme = activeStory?.theme || {};
-  const storyStyle = {
-    '--story-bg': storyTheme.backgroundColor || '#F2F0E4',
-    '--story-soft': storyTheme.backgroundSoft || '#E6E8C7',
-    '--story-accent': storyTheme.accentColor || '#7D7D23',
-    '--story-text': storyTheme.textColor || '#1F1F16',
-    height: `${Math.max(stories.length, 1) * 110}vh`,
-  } as CSSProperties;
 
   const handleAdd = (product: CmsProduct, index: number) => {
     const adapted = toAppProduct(product, index);
@@ -232,9 +147,6 @@ export default function RhythmScrollytelling() {
         .rhythm-home { --rhythm-line: color-mix(in srgb, var(--text) 16%, transparent); }
         .rhythm-display { font-family: var(--font-primary), var(--font-fallback), sans-serif; letter-spacing: -0.055em; }
         .rhythm-outline { color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--primary) 72%, transparent); }
-        .rhythm-hero { background: var(--hero-bg); color: var(--hero-text, var(--text)); transition: background-color .6s ease, color .6s ease; }
-        .rhythm-story { background: var(--story-bg); color: var(--story-text); transition: background-color .6s ease, color .6s ease; }
-        .rhythm-story__visual { background: color-mix(in srgb, var(--story-soft) 88%, transparent); transition: background-color .6s ease; }
         .rhythm-grid { background-image: linear-gradient(var(--rhythm-line) 1px, transparent 1px), linear-gradient(90deg, var(--rhythm-line) 1px, transparent 1px); background-size: 72px 72px; }
         .rhythm-marquee { animation: rhythm-marquee 22s linear infinite; }
         .rhythm-orbit { animation: rhythm-orbit 18s linear infinite; }
@@ -248,26 +160,14 @@ export default function RhythmScrollytelling() {
         @media (prefers-reduced-motion: reduce) { .rhythm-home *, .rhythm-home *:before, .rhythm-home *:after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; } }
       `}</style>
 
-      <section
-        className="rhythm-hero relative min-h-[105svh] border-b border-border pt-24"
-        style={{
-          '--hero-bg': heroTheme.backgroundColor,
-          '--hero-accent': heroTheme.accentColor,
-          '--hero-soft': heroTheme.backgroundSoft,
-          '--hero-glow': heroTheme.glowColor,
-          '--hero-text': hero?.titleColor || '#1F1F16',
-        } as CSSProperties}
-      >
+      <section className="relative min-h-[105svh] border-b border-border bg-bg pt-24">
         <div className="rhythm-grid absolute inset-0 opacity-[0.22]" />
-        <div className="absolute right-[8%] top-[17%] h-32 w-32 rounded-full blur-3xl sm:h-56 sm:w-56" style={{ backgroundColor: 'var(--hero-glow)', opacity: 0.24 }} />
+        <div className="absolute right-[8%] top-[17%] h-32 w-32 rounded-full bg-primary-soft blur-3xl sm:h-56 sm:w-56" />
         <div className="relative mx-auto grid min-h-[calc(105svh-6rem)] max-w-[1440px] grid-cols-12 px-4 pb-12 sm:px-6 lg:px-10">
           <div className="col-span-12 flex flex-col justify-center lg:col-span-8">
             <p className="mb-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
               <span className="h-2 w-2 rounded-full bg-primary" /> Sữa hạt cho nhịp sống mới
             </p>
-            {hero?.title ? (
-              <h1 className="rhythm-display relative z-10 max-w-5xl whitespace-pre-line text-[clamp(4rem,10.8vw,10rem)] font-semibold uppercase leading-[0.78]" style={{ color: hero.titleColor || 'var(--hero-text)' }}>{hero.title}</h1>
-            ) : (
             <h1 className="rhythm-display relative z-10 text-[clamp(4rem,10.8vw,10rem)] font-semibold uppercase leading-[0.78]">
               Không phải
               <br />
@@ -275,22 +175,17 @@ export default function RhythmScrollytelling() {
               <br />
               bình thường.
             </h1>
-            )}
-            <div className="mt-10 flex flex-col gap-6 border-l-2 pl-5 sm:flex-row sm:items-end sm:justify-between sm:pl-7 lg:max-w-4xl" style={{ borderColor: 'var(--hero-accent)' }}>
-              {hero?.description ? (
-                <p className="max-w-md text-base leading-relaxed sm:text-lg" style={{ color: hero.descriptionColor || 'color-mix(in srgb, var(--hero-text) 68%, transparent)' }}>{hero.description}</p>
-              ) : (
+            <div className="mt-10 flex flex-col gap-6 border-l-2 border-primary pl-5 sm:flex-row sm:items-end sm:justify-between sm:pl-7 lg:max-w-4xl">
               <p className="max-w-md text-base leading-relaxed text-text-muted sm:text-lg">
                 Sữa hạt Nhà Làm — nguyên bản, tươi mới và vừa vặn với từng nhịp trong ngày của bạn.
               </p>
-              )}
-              <Link href="#chon-nhip" className="group inline-flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--hero-accent)' }}>
+              <Link href="#chon-nhip" className="group inline-flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
                 Bắt đầu trải nghiệm <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-1" />
               </Link>
             </div>
           </div>
           <div className="pointer-events-none absolute bottom-[8%] right-[4%] z-0 h-[42vh] w-[32vw] max-w-[390px] opacity-30 lg:bottom-[7%] lg:right-[8%] lg:h-[66vh] lg:opacity-100">
-            <HeroVisual hero={hero} product={products[0]} />
+            <ProductVisual product={products[0]} priority />
           </div>
           <div className="absolute right-5 top-28 hidden h-28 w-28 items-center justify-center rounded-full border border-primary/30 sm:flex lg:right-12 lg:top-32">
             <span className="rhythm-orbit absolute inset-2 rounded-full border-t border-primary" />
@@ -309,35 +204,34 @@ export default function RhythmScrollytelling() {
         </div>
       </div>
 
-      <section id="chon-nhip" ref={moodRef} className="rhythm-story relative" style={storyStyle}>
+      <section id="chon-nhip" ref={moodRef} className="relative h-[330vh] bg-surface">
         <div className="sticky top-0 min-h-screen overflow-hidden pt-20">
           <div className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-[1440px] grid-cols-1 lg:grid-cols-2">
             <div className="relative flex flex-col justify-between border-b border-border p-6 sm:p-10 lg:border-b-0 lg:border-r lg:p-14">
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--story-accent)' }}>
-                <span>Chọn nhịp của bạn</span><span>0{activeMood + 1} / {String(stories.length).padStart(2, '0')}</span>
+              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+                <span>Chọn nhịp của bạn</span><span>0{activeMood + 1} / 03</span>
               </div>
               <div key={activeMood} className="animate-fade-in-up py-10">
-                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: 'color-mix(in srgb, var(--story-text) 62%, transparent)' }}>{activeStory?.kicker}</p>
+                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-text-muted">{moods[activeMood].kicker}</p>
                 <h2 className="rhythm-display whitespace-pre-line text-[clamp(3.7rem,8vw,8rem)] font-semibold uppercase leading-[0.82]">
-                  {activeStory?.title}
+                  {moods[activeMood].title}
                 </h2>
-                <p className="mt-8 max-w-md text-base leading-relaxed sm:text-lg" style={{ color: 'color-mix(in srgb, var(--story-text) 68%, transparent)' }}>{activeStory?.copy}</p>
-                <div className="mx-auto mt-8 h-64 w-44 lg:hidden"><ProductVisual product={featured} /></div>
+                <p className="mt-8 max-w-md text-base leading-relaxed text-text-muted sm:text-lg">{moods[activeMood].copy}</p>
               </div>
               <div className="flex items-end justify-between border-t border-border pt-5">
-                <span className="text-xs uppercase tracking-[0.18em]" style={{ color: 'var(--story-accent)' }}>{activeStory?.note}</span>
+                <span className="text-xs uppercase tracking-[0.18em] text-primary">{moods[activeMood].note}</span>
                 <div className="flex gap-2">
-                  {stories.map((_, index) => <span key={index} className={`h-1.5 transition-all duration-500 ${index === activeMood ? 'w-12' : 'w-5 bg-border'}`} style={index === activeMood ? { backgroundColor: 'var(--story-accent)' } : undefined} />)}
+                  {moods.map((_, index) => <span key={index} className={`h-1.5 transition-all duration-500 ${index === activeMood ? 'w-12 bg-primary' : 'w-5 bg-border'}`} />)}
                 </div>
               </div>
             </div>
-            <div className="rhythm-story__visual relative hidden items-center justify-center overflow-hidden lg:flex">
-              <span className="rhythm-display absolute -left-10 top-10 text-[11rem] font-bold leading-none opacity-[0.07]" style={{ color: 'var(--story-accent)' }}>0{activeMood + 1}</span>
+            <div className="relative hidden items-center justify-center overflow-hidden bg-primary-soft/65 lg:flex">
+              <span className="rhythm-display absolute -left-10 top-10 text-[11rem] font-bold leading-none text-primary/[0.07]">0{activeMood + 1}</span>
               <div key={`visual-${activeMood}`} className="relative z-10 h-[62vh] w-[52%] animate-scale-in">
                 <ProductVisual product={featured} />
               </div>
               <div className="absolute bottom-12 right-12 max-w-[230px] border-t border-primary/30 pt-4 text-right">
-                <p className="text-xs uppercase tracking-[0.18em]" style={{ color: 'var(--story-accent)' }}>{featured?.name || 'Sữa hạt Nhà Làm'}</p>
+                <p className="text-xs uppercase tracking-[0.18em] text-primary">{featured?.name || 'Sữa hạt Nhà Làm'}</p>
               </div>
             </div>
           </div>

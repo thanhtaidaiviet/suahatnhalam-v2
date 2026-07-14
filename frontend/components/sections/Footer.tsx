@@ -18,7 +18,7 @@ export default function Footer() {
 
   return (
     <footer className="w-full bg-gradient-to-b from-bg via-surface to-bg border-t border-border">
-      <style suppressHydrationWarning>{`
+      <style>{`
         @keyframes fadeInUp {
           from {
             opacity: 0;
