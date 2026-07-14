@@ -25,6 +25,14 @@ export class HeroImage {
   @Column({ type: 'text', nullable: true })
   descriptionColor?: string | null;
 
+  @Column({ type: 'jsonb', default: () => "'{}'::jsonb" })
+  settings!: {
+    backgroundColor?: string;
+    backgroundSoft?: string;
+    accentColor?: string;
+    glowColor?: string;
+  };
+
   @Index()
   @Column({ type: 'boolean', default: true })
   isActive!: boolean;

@@ -12,6 +12,12 @@ export interface HeroImage {
   mobileImageUrl?: string | null;
   description?: string;
   descriptionColor?: string;
+  settings?: {
+    backgroundColor?: string;
+    backgroundSoft?: string;
+    accentColor?: string;
+    glowColor?: string;
+  };
   isActive: boolean;
 }
 
@@ -50,6 +56,20 @@ export interface Product {
   sku?: string;
   stock?: number;
   rating?: number;
+  isActive?: boolean;
+  attributes?: {
+    home?: {
+      enabled?: boolean;
+      order?: number;
+      kicker?: string;
+      note?: string;
+      backgroundColor?: string;
+      backgroundSoft?: string;
+      accentColor?: string;
+      textColor?: string;
+    };
+    [key: string]: unknown;
+  };
 }
 
 // Hero Images API

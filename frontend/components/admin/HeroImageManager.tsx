@@ -25,6 +25,10 @@ export default function HeroImageManager() {
     mobileImageUrl: '',
     description: '',
     descriptionColor: '',
+    backgroundColor: '#FBFAF3',
+    backgroundSoft: '#E6E8C7',
+    accentColor: '#7D7D23',
+    glowColor: '#7D7D23',
     isActive: false,
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -137,6 +141,10 @@ export default function HeroImageManager() {
       mobileImageUrl: image.mobileImageUrl || '',
       description: image.description || '',
       descriptionColor: image.descriptionColor || '',
+      backgroundColor: image.settings?.backgroundColor || '#FBFAF3',
+      backgroundSoft: image.settings?.backgroundSoft || '#E6E8C7',
+      accentColor: image.settings?.accentColor || '#7D7D23',
+      glowColor: image.settings?.glowColor || '#7D7D23',
       isActive: image.isActive,
     });
     setImageFile(null);
@@ -155,6 +163,10 @@ export default function HeroImageManager() {
       mobileImageUrl: '',
       description: '',
       descriptionColor: '',
+      backgroundColor: '#FBFAF3',
+      backgroundSoft: '#E6E8C7',
+      accentColor: '#7D7D23',
+      glowColor: '#7D7D23',
       isActive: true, // 🔥 Default = true để upload mới tự động hiển thị
     });
     setImageFile(null);
@@ -169,6 +181,12 @@ export default function HeroImageManager() {
     
     if (!formData.title.trim()) {
       error('Vui lòng nhập tiêu đề.');
+      return;
+    }
+
+    const heroColors = [formData.backgroundColor, formData.backgroundSoft, formData.accentColor, formData.glowColor];
+    if (heroColors.some((color) => !/^#[0-9a-f]{6}$/i.test(color))) {
+      error('Màu Hero phải có định dạng HEX #RRGGBB.');
       return;
     }
 
@@ -224,6 +242,12 @@ export default function HeroImageManager() {
         descriptionColor: formData.descriptionColor?.trim()
           ? formData.descriptionColor.trim()
           : undefined,
+        settings: {
+          backgroundColor: formData.backgroundColor,
+          backgroundSoft: formData.backgroundSoft,
+          accentColor: formData.accentColor,
+          glowColor: formData.glowColor,
+        },
         isActive: formData.isActive,
       };
 
@@ -364,6 +388,33 @@ export default function HeroImageManager() {
             </p>
           </div>
 
+          <fieldset className="rounded-lg border border-amber-200 bg-amber-50/40 p-4">
+            <legend className="px-2 font-semibold">Màu Hero trang Home</legend>
+            <p className="mb-4 text-xs text-gray-500">Các màu này chỉ áp dụng cho phần Hero lớn, không đổi Header và Footer.</p>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {[
+                ['backgroundColor', 'Màu nền', '#FBFAF3'],
+                ['backgroundSoft', 'Màu nền phụ', '#E6E8C7'],
+                ['accentColor', 'Màu nhấn / CTA', '#7D7D23'],
+                ['glowColor', 'Màu ánh sáng sau chai', '#7D7D23'],
+              ].map(([name, label, fallback]) => {
+                const key = name as 'backgroundColor' | 'backgroundSoft' | 'accentColor' | 'glowColor';
+                const value = formData[key];
+                return (
+                  <div key={name}>
+                    <label className="mb-1 block text-sm font-medium">{label}</label>
+                    <div className="flex gap-2">
+                      <input type="color" value={/^#[0-9a-f]{6}$/i.test(value) ? value : fallback} onChange={(e) => setFormData((prev) => ({ ...prev, [key]: e.target.value }))} className="h-10 w-12 rounded border border-gray-300 p-1" aria-label={`Chọn ${label}`} />
+                      <input type="text" name={name} value={value} onChange={handleInputChange} placeholder="#RRGGBB" className="min-w-0 flex-1 rounded border border-gray-300 px-3 py-2 font-mono text-sm" />
+                      <button type="button" onClick={() => setFormData((prev) => ({ ...prev, [key]: fallback }))} className="rounded border border-gray-300 px-2 text-xs">Mặc định</button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-4 h-16 rounded-lg border border-black/10" style={{ background: `radial-gradient(circle, ${formData.glowColor}55, transparent 60%), linear-gradient(135deg, ${formData.backgroundColor}, ${formData.backgroundSoft})` }} aria-label="Xem trước màu Hero" />
+          </fieldset>
+
           {/* File upload */}
           <div>
             <label className="block text-sm font-medium mb-1">Hình Ảnh (Upload hoặc Paste CDN URL)</label>
@@ -374,7 +425,7 @@ export default function HeroImageManager() {
               className="w-full px-3 py-2 border border-gray-300 rounded mb-2"
             />
             <p className="text-xs text-gray-500 mb-2">
-              ✓ Chỉ 1 hình | Kích thước khuyến nghị: 2100x900 px (tỉ lệ 21:9) | Định dạng: JPG, PNG, WebP (Tối đa 50MB)
+              ✓ Đây là hình/chai ở giữa Hero | Khuyến nghị PNG hoặc WebP nền trong suốt, khoảng 1000x1400 px | Tối đa 50MB
             </p>
             
             {/* Manual CDN URL input - fallback option */}

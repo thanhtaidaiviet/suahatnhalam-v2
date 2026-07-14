@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsBoolean } from 'class-validator';
+import { IsString, IsOptional, IsBoolean, IsObject } from 'class-validator';
 
 export class CreateHeroImageDto {
   @IsString()
@@ -22,6 +22,10 @@ export class CreateHeroImageDto {
   @IsOptional()
   @IsString()
   descriptionColor?: string;
+
+  @IsOptional()
+  @IsObject()
+  settings?: Record<string, string>;
 
   @IsOptional()
   @IsBoolean()
@@ -52,6 +56,10 @@ export class UpdateHeroImageDto {
   @IsOptional()
   @IsString()
   descriptionColor?: string;
+
+  @IsOptional()
+  @IsObject()
+  settings?: Record<string, string>;
 
   @IsOptional()
   @IsBoolean()

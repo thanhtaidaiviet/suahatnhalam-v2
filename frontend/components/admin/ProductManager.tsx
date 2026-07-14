@@ -29,6 +29,19 @@ interface Product {
   rating: number;
   reviews: number;
   isActive: boolean;
+  attributes?: {
+    home?: {
+      enabled?: boolean;
+      order?: number;
+      kicker?: string;
+      note?: string;
+      backgroundColor?: string;
+      backgroundSoft?: string;
+      accentColor?: string;
+      textColor?: string;
+    };
+    [key: string]: unknown;
+  };
   createdAt: string;
   updatedAt: string;
 }
@@ -58,8 +71,17 @@ export default function ProductManager() {
     categoryId: '',
     sku: '',
     stock: '',
-     
+    homeEnabled: true,
+    homeOrder: '0',
+    homeKicker: '',
+    homeNote: '',
+    homeBackgroundColor: '#F2F0E4',
+    homeBackgroundSoft: '#E6E8C7',
+    homeAccentColor: '#7D7D23',
+    homeTextColor: '#1F1F16',
   });
+
+  const [editingAttributes, setEditingAttributes] = useState<Record<string, unknown>>({});
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>('');
@@ -144,6 +166,11 @@ export default function ProductManager() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
+    if (e.currentTarget instanceof HTMLInputElement && e.currentTarget.type === 'checkbox') {
+      const checked = e.currentTarget.checked;
+      setFormData((prev) => ({ ...prev, [name]: checked }));
+      return;
+    }
     if (name === 'price') {
       // Keep `price` as formatted VND string (e.g. "50.000")
       const digits = value.replace(/[^\d]/g, '');
@@ -165,6 +192,7 @@ export default function ProductManager() {
 
   // Handle edit
   const handleEdit = (product: Product) => {
+    const home = product.attributes?.home;
     setEditingId(product.id ?? product._id ?? null);
     setFormData({
       name: product.name || '',
@@ -174,8 +202,16 @@ export default function ProductManager() {
       categoryId: product.categoryId || product.category || '',
       sku: product.sku || '',
       stock: product.stock ? product.stock.toString() : '',
-       
+      homeEnabled: home?.enabled !== false,
+      homeOrder: String(home?.order ?? 0),
+      homeKicker: home?.kicker || '',
+      homeNote: home?.note || '',
+      homeBackgroundColor: home?.backgroundColor || '#F2F0E4',
+      homeBackgroundSoft: home?.backgroundSoft || '#E6E8C7',
+      homeAccentColor: home?.accentColor || '#7D7D23',
+      homeTextColor: home?.textColor || '#1F1F16',
     });
+    setEditingAttributes(product.attributes || {});
     setImageFile(null);
     const first =
       (product.images || [])
@@ -196,8 +232,16 @@ export default function ProductManager() {
       categoryId: categories?.[0]?.id ?? categories?.[0]?._id ?? '',
       sku: '',
       stock: '',
-       
+      homeEnabled: true,
+      homeOrder: '0',
+      homeKicker: '',
+      homeNote: '',
+      homeBackgroundColor: '#F2F0E4',
+      homeBackgroundSoft: '#E6E8C7',
+      homeAccentColor: '#7D7D23',
+      homeTextColor: '#1F1F16',
     });
+    setEditingAttributes({});
     setImageFile(null);
     setPreviewUrl('');
     setShowForm(false);
@@ -258,6 +302,17 @@ export default function ProductManager() {
       return;
     }
 
+    const homeColors = [
+      formData.homeBackgroundColor,
+      formData.homeBackgroundSoft,
+      formData.homeAccentColor,
+      formData.homeTextColor,
+    ];
+    if (homeColors.some((color) => !/^#[0-9A-F]{6}$/i.test(color))) {
+      error('Màu phần scroll phải có định dạng HEX, ví dụ #7D7D23.');
+      return;
+    }
+
     setUploading(true);
 
     try {
@@ -273,6 +328,7 @@ export default function ProductManager() {
       }
 
       const formattedImages = [{ url: finalUrl, alt: formData.name }];
+      const previousHome = (editingAttributes.home || {}) as Record<string, unknown>;
 
       const productData = {
         name: formData.name,
@@ -284,6 +340,20 @@ export default function ProductManager() {
         stock: parseInt(formData.stock as string),
         images: formattedImages,
         isActive: true,
+        attributes: {
+          ...editingAttributes,
+          home: {
+            ...previousHome,
+            enabled: formData.homeEnabled,
+            order: Number(formData.homeOrder) || 0,
+            kicker: formData.homeKicker.trim(),
+            note: formData.homeNote.trim(),
+            backgroundColor: formData.homeBackgroundColor,
+            backgroundSoft: formData.homeBackgroundSoft,
+            accentColor: formData.homeAccentColor,
+            textColor: formData.homeTextColor,
+          },
+        },
       };
 
       if (editingId) {
@@ -524,6 +594,85 @@ export default function ProductManager() {
                 </div>
               </div>
             )}
+
+            <fieldset className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+              <legend className="px-2 text-sm font-semibold text-gray-800">Hiển thị trong phần sản phẩm cuộn ở trang Home</legend>
+              <label className="mb-4 flex items-center gap-2 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  name="homeEnabled"
+                  checked={formData.homeEnabled}
+                  onChange={handleInputChange}
+                  className="h-4 w-4 rounded border-gray-300"
+                />
+                Hiển thị sản phẩm này trong phần scroll
+              </label>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-sm font-medium">Thứ tự</label>
+                  <input
+                    type="number"
+                    name="homeOrder"
+                    value={formData.homeOrder}
+                    onChange={handleInputChange}
+                    className="w-full rounded border border-gray-300 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium">Nhãn nhỏ</label>
+                  <input
+                    type="text"
+                    name="homeKicker"
+                    value={formData.homeKicker}
+                    onChange={handleInputChange}
+                    placeholder="VD: 07:15 / Khởi động"
+                    className="w-full rounded border border-gray-300 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium">Ghi chú cuối</label>
+                  <input
+                    type="text"
+                    name="homeNote"
+                    value={formData.homeNote}
+                    onChange={handleInputChange}
+                    placeholder="VD: Êm · thanh · dễ uống"
+                    className="w-full rounded border border-gray-300 px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+                {[
+                  ['homeBackgroundColor', 'Màu nền', '#F2F0E4'],
+                  ['homeBackgroundSoft', 'Màu nền vùng ảnh', '#E6E8C7'],
+                  ['homeAccentColor', 'Màu nhấn', '#7D7D23'],
+                  ['homeTextColor', 'Màu chữ', '#1F1F16'],
+                ].map(([name, label, fallback]) => {
+                  const key = name as 'homeBackgroundColor' | 'homeBackgroundSoft' | 'homeAccentColor' | 'homeTextColor';
+                  return (
+                    <div key={name}>
+                      <label className="mb-1 block text-sm font-medium">{label}</label>
+                      <div className="flex gap-2">
+                        <input type="color" name={name} value={formData[key]} onChange={handleInputChange} className="h-10 w-12 cursor-pointer rounded border border-gray-300 p-1" />
+                        <input type="text" name={name} value={formData[key]} onChange={handleInputChange} className="min-w-0 flex-1 rounded border border-gray-300 px-2 py-2 font-mono text-sm uppercase" />
+                      </div>
+                      <button type="button" onClick={() => setFormData((prev) => ({ ...prev, [key]: fallback }))} className="mt-1 text-xs text-blue-600 hover:underline">Mặc định</button>
+                    </div>
+                  );
+                })}
+              </div>
+              <div
+                className="mt-4 grid min-h-24 place-items-center rounded-lg border border-black/10 p-4 text-center"
+                style={{ background: `linear-gradient(135deg, ${formData.homeBackgroundColor}, ${formData.homeBackgroundSoft})`, color: formData.homeTextColor }}
+              >
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: formData.homeAccentColor }}>{formData.homeKicker || 'Nhãn nhỏ sản phẩm'}</p>
+                  <strong className="mt-2 block text-xl uppercase">{formData.name || 'Tên sản phẩm'}</strong>
+                </div>
+              </div>
+            </fieldset>
 
             {/* Buttons */}
             <div className="flex gap-2">
