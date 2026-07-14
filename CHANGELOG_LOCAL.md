@@ -1,5 +1,11 @@
 # Ghi chú thay đổi local
 
+## Nâng giới hạn upload ảnh lên 10 MB — 2026-07-14
+
+- Cấu hình Nginx cho phép request upload tối đa 10 MB trên domain dev.
+- Khắc phục việc ảnh WebP khoảng 3,2 MB bị Nginx từ chối với HTTP 413 trước khi tới backend.
+- Đã kiểm tra local và chuẩn bị triển khai lên dev; production chưa thay đổi.
+
 ## Triển khai toàn bộ thay đổi lên dev — 2026-07-14
 
 - Đã triển khai toàn bộ source frontend, backend và cấu hình Docker dev hiện có bằng commit `1e40912`.
