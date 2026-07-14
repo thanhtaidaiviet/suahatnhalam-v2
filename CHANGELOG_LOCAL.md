@@ -4,7 +4,9 @@
 
 - Cấu hình Nginx cho phép request upload tối đa 10 MB trên domain dev.
 - Khắc phục việc ảnh WebP khoảng 3,2 MB bị Nginx từ chối với HTTP 413 trước khi tới backend.
-- Đã kiểm tra local và chuẩn bị triển khai lên dev; production chưa thay đổi.
+- Đã kiểm tra cú pháp Nginx local, triển khai commit `28f7221` lên dev và reload Nginx thành công.
+- Request kiểm thử khoảng 1,4 MB qua domain dev đã tới backend (HTTP 400 do cố ý không gửi trường `file`) thay vì bị Nginx chặn HTTP 413.
+- Môi trường hiện tại: dev; production chưa thay đổi và đang chờ người dùng duyệt.
 
 ## Triển khai toàn bộ thay đổi lên dev — 2026-07-14
 
