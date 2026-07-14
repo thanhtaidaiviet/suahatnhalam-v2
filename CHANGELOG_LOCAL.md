@@ -1,5 +1,15 @@
 # Ghi chú thay đổi local
 
+## Triển khai toàn bộ thay đổi lên dev — 2026-07-14
+
+- Đã triển khai toàn bộ source frontend, backend và cấu hình Docker dev hiện có bằng commit `1e40912`.
+- Frontend dev có Hero Product Scrollytelling, phần chai sữa sticky 3 nhịp, màu/ảnh Hero quản lý từ Admin và các chỉnh sửa giao diện liên quan.
+- Backend dev có các trường màu Hero mới và tiếp tục dùng dữ liệu/volume dev hiện hữu.
+- Kiểm tra trước triển khai: production build frontend và backend đều đạt; frontend type-check đạt.
+- Kiểm tra sau triển khai: 5 dịch vụ dev đều hoạt động, tunnel Cloudflare kết nối đủ 4 phiên, API sản phẩm trả dữ liệu và `https://dev.suahatnhalam.xyz/#chon-nhip` hiển thị đúng code mới qua đủ hai nhịp đầu khi cuộn.
+- Môi trường hiện tại: dev. Production chưa thay đổi và đang chờ người dùng duyệt bản dev.
+- Ghi chú: `backend/.env.dev` chỉ được dùng cục bộ cho container dev và không đưa vào Git; GA ID và Google Site Verification của dev hiện chưa được cấu hình.
+
 ## Chai sữa sticky theo 3 nhịp — 2026-07-14
 
 - Nâng cấp section `#chon-nhip` thành một timeline sticky liên tục: chai đi lên khi vào section, lướt nhẹ qua trái/phải theo ba nhịp và hạ xuống khi thoát section.
