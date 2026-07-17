@@ -81,3 +81,57 @@
 - Đã xóa các file giao diện thử nghiệm không còn được sử dụng.
 - Đã đối chiếu checksum source local với container `ecommerce-frontend-dev`.
 - Chỉ cập nhật local; dev và production không thay đổi.
+
+# Chuyển chai “Chọn nhịp” sang hình dựng bằng giao diện — 2026-07-15
+
+- Khu vực “Chọn nhịp của bạn” luôn hiển thị mẫu chai sữa được dựng bằng HTML/CSS thay vì lấy hình sản phẩm đã upload từ Admin.
+- Nâng cấp mẫu chai thành chai thủy tinh cỡ lớn theo concept uống mỗi ngày: thân kính trong, phần sữa bên trong, nắp kim loại, ánh phản chiếu và nhãn `DAILY 01 / UỐNG MỖI NGÀY`.
+- Chai vẫn đổi màu, tên và nội dung nhãn theo sản phẩm tương ứng với từng nhịp.
+- Phạm vi thay đổi chỉ ở giao diện chọn nhịp; ảnh sản phẩm tại Hero, danh mục và các khu vực khác vẫn giữ nguyên.
+- Đã build và khởi động frontend/backend local; trang chủ local phản hồi HTTP 200 và có khu vực `chon-nhip`. Dev và production chưa thay đổi.
+
+# Làm mới UI “Chọn nhịp” theo nhật trình 3 thời điểm — 2026-07-15
+
+- Thay các hạt trang trí rời rạc bằng mặt đồng hồ/quỹ đạo chuyển động theo tiến trình cuộn, giúp hình ảnh gắn trực tiếp với ý tưởng “nhịp trong ngày”.
+- Bổ sung ba nút mốc giờ 07:15, 10:30 và 16:00 để người dùng chọn trực tiếp ngoài thao tác cuộn; hỗ trợ bàn phím, trạng thái `aria-pressed` và reduced motion.
+- Giữ nguyên chai thủy tinh dựng bằng HTML/CSS và bảng màu thay đổi theo từng sản phẩm.
+- Kiểm tra local: `npm run type-check` đạt; rebuild frontend-local thành công; trang `http://localhost:3300/#chon-nhip` phản hồi HTTP 200 và Next.js compile không có lỗi từ section.
+- Phạm vi thay đổi chỉ ở section `#chon-nhip`; môi trường hiện tại là local, chưa push hoặc triển khai dev/production.
+- Việc còn lại: kiểm duyệt trực quan desktop/mobile trong trình duyệt; phiên này chưa chụp được ảnh do kết nối trình duyệt trong ứng dụng lỗi khởi tạo runtime.
+
+# Chai không nhãn, đổi màu sữa theo từng nhịp — 2026-07-15
+
+- Loại bỏ hoàn toàn nhãn và chữ trên chai tại khu vực `#chon-nhip`.
+- Giữ một hình chai thủy tinh xuyên suốt ba nhịp; màu nước sữa bên trong chuyển theo bảng màu của vị tương ứng khi người dùng cuộn hoặc chọn mốc giờ.
+- Tăng độ nhận biết chất lỏng bằng mặt sữa, chiều sâu màu, phản sáng và đáy chai trong suốt.
+- Kiểm tra local: TypeScript type-check đạt và frontend-local rebuild thành công.
+- Chỉ thay đổi local; chưa push hoặc triển khai dev/production.
+
+# Xóa section bảng thử vị — 2026-07-16
+
+- Xóa hoàn toàn section `#gu-vi`, nội dung Thanh nhẹ/Bùi béo/Đậm sâu và phần gợi ý sản phẩm.
+- Xóa dữ liệu và CSS chỉ phục vụ section này; phần “Trong chai / Ngoài cuộc chơi” nay nằm ngay sau dải thông điệp.
+- Kiểm tra local: TypeScript type-check đạt và frontend-local rebuild thành công.
+- Chỉ thay đổi local; chưa push hoặc triển khai dev/production.
+
+# Bỏ nội dung “Chọn nhịp”, chuyển sang bảng thử vị — 2026-07-15
+
+- Xóa toàn bộ nội dung chọn nhịp, mốc giờ, khoảng nghỉ và section sticky cuộn dài.
+- Thay bằng section `#gu-vi` với ba hồ sơ vị: Thanh nhẹ, Bùi béo và Đậm sâu; mỗi hồ sơ gợi ý một sản phẩm thực tế.
+- Bố cục mới hiển thị trọn vẹn theo lưới, giảm chiều dài trang và không yêu cầu thao tác đặc biệt để hiểu nội dung.
+- Kiểm tra local: TypeScript type-check đạt và frontend-local rebuild thành công.
+- Chỉ thay đổi local; chưa push hoặc triển khai dev/production.
+
+# Thay concept “Chọn nhịp” bằng ba khoảng nghỉ — 2026-07-15
+
+- Bỏ hoàn toàn concept chai sữa, chất lỏng và mặt đồng hồ tại section `#chon-nhip`.
+- Chuyển sang bố cục editorial đơn giản: ba khoảng nghỉ trong ngày, mỗi khoảng có mốc giờ, tên vị, số thứ tự và một mảng màu nhận diện.
+- Giữ thao tác cuộn và ba nút chọn giờ; giảm chuyển động và chi tiết mô phỏng để nội dung dễ hiểu, dễ bảo trì hơn.
+- Chỉ thay đổi local; chưa push hoặc triển khai dev/production.
+
+# Bỏ quầng màu phía sau chai tại “Tìm chai hợp gu” — 2026-07-17
+
+- Xóa lớp hiệu ứng `rhythm-product-halo` phía sau ảnh sản phẩm trong khu vực “Tìm chai hợp gu”, để ảnh chai hiển thị trực tiếp trên nền thẻ sản phẩm.
+- Giữ nguyên ảnh, bóng đổ của chai và màu nền/hover của thẻ sản phẩm.
+- Kiểm tra local: `npm.cmd run type-check` đạt, không có lỗi TypeScript.
+- Môi trường hiện tại: local; chuẩn bị triển khai dev để người dùng kiểm duyệt. Production chưa thay đổi.

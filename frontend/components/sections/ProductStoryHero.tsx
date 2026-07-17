@@ -131,7 +131,6 @@ function Bottle({ item, active }: { item: StoryItem; active: boolean }) {
   if (item.imageUrl) {
     return (
       <picture className="story-bottle-picture">
-        {item.mobileImageUrl ? <source media="(max-width: 639px)" srcSet={item.mobileImageUrl} /> : null}
         <img
           src={item.imageUrl}
           alt={active ? item.name : ''}
@@ -250,8 +249,9 @@ export default function ProductStoryHero({
         }
         @media (max-width: 639px) {
           .story-grid { background-size:48px 48px; }
-          .story-bottle { width:56vw; height:45vh; top:53%; }
-          .story-bottle-picture { width:125%; height:125%; margin:-12.5%; }
+          .story-bottle { width:64vw; height:40svh; top:50%; }
+          .story-bottle-picture { width:118%; height:118%; margin:-9%; }
+          .story-bottle-image { filter:drop-shadow(0 22px 22px rgba(32,24,18,.2)); }
           .story-bottle[data-position='previous'] { --bottle-x:-130px; --bottle-scale:.58; --bottle-opacity:.28; --bottle-blur:2px; }
           .story-bottle[data-position='next'] { --bottle-x:130px; --bottle-scale:.58; --bottle-opacity:.34; --bottle-blur:2px; }
           .story-bottle[data-position='hidden-left'] { --bottle-x:-260px; }
@@ -273,27 +273,29 @@ export default function ProductStoryHero({
         </p>
 
         <div className="relative mx-auto grid h-[calc(100svh-5rem)] max-w-[1440px] grid-cols-12 px-5 sm:px-8 lg:px-12">
-          <div className="relative z-20 col-span-12 flex flex-col pt-8 sm:pt-12 lg:col-span-5 lg:justify-center lg:pb-24 lg:pt-0">
+          <div className="relative z-20 col-span-12 flex flex-col pt-5 sm:pt-12 lg:col-span-5 lg:justify-center lg:pb-24 lg:pt-0">
             <div key={activeItem.id} className="story-content-enter">
-              <p className="mb-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[.24em] text-[color:var(--story-accent)] sm:text-xs">
+              <p className="mb-3 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[.2em] text-[color:var(--story-accent)] sm:mb-4 sm:text-xs sm:tracking-[.24em]">
                 <span className="h-2 w-2 rounded-full bg-[color:var(--story-accent)]" /> {activeItem.eyebrow}
               </p>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[.18em] text-[color:var(--story-copy)]">
-                0{activeIndex + 1} / 0{items.length}
-              </p>
-              <h1 className="rhythm-display max-w-[740px] text-[clamp(3.25rem,7.2vw,7.5rem)] font-semibold uppercase leading-[.82] [text-wrap:balance]">
+              {items.length > 1 ? (
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[.18em] text-[color:var(--story-copy)]">
+                  0{activeIndex + 1} / 0{items.length}
+                </p>
+              ) : null}
+              <h1 className="rhythm-display max-w-[740px] text-[clamp(2.85rem,13vw,3.25rem)] font-semibold uppercase leading-[.84] [text-wrap:balance] sm:text-[clamp(3.25rem,7.2vw,7.5rem)]">
                 {activeItem.name}
               </h1>
-              <p className="mt-5 max-w-md text-sm leading-relaxed text-[color:var(--story-copy)] sm:text-base lg:mt-7 lg:text-lg">
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-[color:var(--story-copy)] sm:mt-5 sm:text-base lg:mt-7 lg:text-lg">
                 {activeItem.description}
               </p>
-              <Link href="/products" className="mt-6 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[.18em] text-[color:var(--story-accent)] lg:mt-8">
+              <Link href="/products" className="mt-4 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[.16em] text-[color:var(--story-accent)] sm:mt-6 sm:tracking-[.18em] lg:mt-8">
                 Khám phá sản phẩm <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
 
-          <div className="story-stage pointer-events-none absolute inset-x-0 bottom-[11%] top-[39%] z-10 lg:bottom-[6%] lg:left-[42%] lg:right-0 lg:top-0">
+          <div className="story-stage pointer-events-none absolute inset-x-0 bottom-[9%] top-[43%] z-10 sm:bottom-[11%] sm:top-[39%] lg:bottom-[6%] lg:left-[42%] lg:right-0 lg:top-0">
             {items.map((item, index) => {
               const offset = index - activeIndex;
               const position = offset === 0 ? 'active' : offset === -1 ? 'previous' : offset === 1 ? 'next' : offset < 0 ? 'hidden-left' : 'hidden-right';
@@ -316,8 +318,9 @@ export default function ProductStoryHero({
             })}
           </div>
 
-          <div className="absolute bottom-5 left-5 right-5 z-30 flex items-center justify-between sm:bottom-7 sm:left-8 sm:right-8 lg:left-12 lg:right-12">
-            <div className="flex items-center gap-2">
+          {items.length > 1 ? (
+            <div className="absolute bottom-5 left-5 right-5 z-30 flex items-center justify-between sm:bottom-7 sm:left-8 sm:right-8 lg:left-12 lg:right-12">
+              <div className="flex items-center gap-2">
               {items.map((item, index) => (
                 <button
                   key={item.id}
@@ -331,8 +334,8 @@ export default function ProductStoryHero({
               <span className="ml-2 hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[.18em] text-[color:var(--story-copy)] sm:flex">
                 <ArrowDown className="h-3.5 w-3.5" /> Cuộn để đổi vị
               </span>
-            </div>
-            <div className="flex gap-2">
+              </div>
+              <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => scrollToItem(activeIndex - 1)}
@@ -351,8 +354,9 @@ export default function ProductStoryHero({
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
+              </div>
             </div>
-          </div>
+          ) : null}
         </div>
       </div>
     </section>

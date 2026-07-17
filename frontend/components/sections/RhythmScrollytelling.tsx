@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowRight, Check, Plus, ShoppingBag } from 'lucide-react';
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import {
   heroImagesApi,
   productsApi,
@@ -14,27 +14,6 @@ import { formatVnd } from '@/lib/utils/format-vnd';
 import { useCartStore } from '@/store/cart';
 import type { Product } from '@/types';
 import ProductStoryHero from './ProductStoryHero';
-
-const moods = [
-  {
-    kicker: '07:15 / Khởi động',
-    title: 'Một nhịp sáng\nnhẹ tênh.',
-    copy: 'Đủ đầy để bắt đầu, vừa vặn để cơ thể không thấy nặng nề.',
-    note: 'Êm · thanh · dễ uống',
-  },
-  {
-    kicker: '10:30 / Giữa nhịp',
-    title: 'Nạp lại.\nKhông chậm lại.',
-    copy: 'Một khoảng nghỉ ngắn, một nguồn năng lượng thực vật đủ dài.',
-    note: 'Gọn · nhanh · tự nhiên',
-  },
-  {
-    kicker: '16:00 / Dịu xuống',
-    title: 'Chiều mình\nmột chút.',
-    copy: 'Vị bùi, độ sánh và chút ngọt tự nhiên cho cuối ngày dễ chịu hơn.',
-    note: 'Bùi · sánh · vừa ngọt',
-  },
-];
 
 const truths = [
   ['Hạt thật', 'Danh sách thành phần khó hiểu'],
@@ -107,7 +86,6 @@ function ProductVisual({
   if (source && !bottleMode) {
     return (
       <div className="rhythm-product-visual relative h-full w-full" style={visualStyle}>
-        <span className="rhythm-product-halo absolute left-1/2 top-1/2 h-[72%] w-[88%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
         <img
           src={source}
           alt={product?.images?.[0]?.alt || product?.name || 'Sữa hạt Nhà Làm'}
@@ -121,11 +99,10 @@ function ProductVisual({
   return (
     <div className="rhythm-bottle" style={visualStyle} aria-label="Minh họa chai sữa hạt">
       <span className="rhythm-bottle__cap" />
-      <span className="rhythm-bottle__label">
-        <span>NHÀ LÀM</span>
-        <strong>{product?.name || 'SỮA HẠT'}</strong>
-        <small>{product?.subtitle || 'TƯƠI MỖI NGÀY'}</small>
-      </span>
+      <span className="rhythm-bottle__neck" />
+      <span className="rhythm-bottle__milk" />
+      <span className="rhythm-bottle__shine" />
+      <span className="rhythm-bottle__base" />
     </div>
   );
 }
@@ -133,11 +110,7 @@ function ProductVisual({
 export default function RhythmScrollytelling() {
   const [products, setProducts] = useState<CmsProduct[]>([]);
   const [heroSlides, setHeroSlides] = useState<CmsHeroImage[]>([]);
-  const [activeMood, setActiveMood] = useState(0);
-  const [moodProgress, setMoodProgress] = useState(0);
   const [addedId, setAddedId] = useState('');
-  const moodRef = useRef<HTMLElement>(null);
-  const moodFrameRef = useRef<number>();
   const addItem = useCartStore((state) => state.addItem);
 
   useEffect(() => {
@@ -158,35 +131,6 @@ export default function RhythmScrollytelling() {
   }, []);
 
   useEffect(() => {
-    const section = moodRef.current;
-    if (!section) return;
-
-    const update = () => {
-      moodFrameRef.current = undefined;
-      const rect = section.getBoundingClientRect();
-      const travel = Math.max(1, rect.height - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, -rect.top / travel));
-      const nextMood = Math.min(moods.length - 1, Math.round(progress * (moods.length - 1)));
-      setMoodProgress(progress);
-      setActiveMood((current) => (current === nextMood ? current : nextMood));
-    };
-
-    const requestUpdate = () => {
-      if (moodFrameRef.current !== undefined) return;
-      moodFrameRef.current = window.requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate);
-    return () => {
-      window.removeEventListener('scroll', requestUpdate);
-      window.removeEventListener('resize', requestUpdate);
-      if (moodFrameRef.current !== undefined) window.cancelAnimationFrame(moodFrameRef.current);
-    };
-  }, []);
-
-  useEffect(() => {
     let alive = true;
     heroImagesApi
       .getActive()
@@ -200,17 +144,7 @@ export default function RhythmScrollytelling() {
     };
   }, []);
 
-  const moodProducts = moods.map((_, index) => products[index % Math.max(products.length, 1)]);
-  const featured = moodProducts[activeMood];
   const catalog = useMemo(() => products.slice(0, 6), [products]);
-
-  const intro = Math.min(1, moodProgress / 0.08);
-  const outro = Math.max(0, Math.min(1, (moodProgress - 0.92) / 0.08));
-  const timeline = moodProgress * (moods.length - 1);
-  const bottleX = timeline <= 1 ? 62 - timeline * 142 : -80 + (timeline - 1) * 142;
-  const bottleRotate = timeline <= 1 ? -4 + timeline * 8 : 4 - (timeline - 1) * 7;
-  const bottleScale = 0.82 + intro * 0.2 - outro * 0.18;
-  const bottleY = (1 - intro) * 90 + outro * 95;
 
   const handleAdd = (product: CmsProduct, index: number) => {
     const adapted = toAppProduct(product, index);
@@ -228,32 +162,17 @@ export default function RhythmScrollytelling() {
         .rhythm-grid { background-image: linear-gradient(var(--rhythm-line) 1px, transparent 1px), linear-gradient(90deg, var(--rhythm-line) 1px, transparent 1px); background-size: 72px 72px; }
         .rhythm-marquee { animation: rhythm-marquee 22s linear infinite; }
         .rhythm-orbit { animation: rhythm-orbit 18s linear infinite; }
-        .rhythm-product-halo { background: var(--bottle-glow); opacity: .42; filter: blur(42px); transition: background-color .7s ease; }
-        .rhythm-mood-stage { isolation:isolate; transition:background-color .8s cubic-bezier(.22,1,.36,1); }
-        .rhythm-mood-bottle { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; will-change:opacity,transform; }
-        .rhythm-mood-bottle > * { max-height:100%; }
-        .rhythm-mood-orb { border:1px solid color-mix(in srgb, var(--bottle-accent) 28%, transparent); box-shadow:0 0 90px color-mix(in srgb, var(--bottle-glow) 45%, transparent); transition:background-color .8s ease,border-color .8s ease; }
-        .rhythm-particle { position:absolute; width:14px; height:22px; border:1px solid color-mix(in srgb, var(--bottle-accent) 60%, transparent); border-radius:80% 20% 70% 30%; background:color-mix(in srgb, var(--bottle-wash) 74%, white); animation:rhythm-float 5.5s ease-in-out infinite; opacity:.72; }
-        .rhythm-particle:nth-child(2) { animation-delay:-1.8s; animation-duration:6.8s; }
-        .rhythm-particle:nth-child(3) { animation-delay:-3.4s; animation-duration:7.2s; }
-        .rhythm-particle:nth-child(4) { animation-delay:-.8s; animation-duration:6.1s; }
-        .rhythm-bottle { position: relative; width: min(46vw, 230px); height: min(68vh, 470px); border: 2px solid color-mix(in srgb, var(--bottle-accent) 22%, white); border-radius: 42px 42px 34px 34px; background: linear-gradient(90deg, rgba(255,255,255,.92), color-mix(in srgb, var(--bottle-wash) 78%, white) 48%, rgba(255,255,255,.94)); box-shadow: inset -18px 0 30px color-mix(in srgb, var(--bottle-accent) 16%, transparent), 0 36px 60px rgba(31,31,22,.2); display:flex; align-items:center; justify-content:center; transition:background .7s ease, border-color .7s ease, box-shadow .7s ease; }
-        .rhythm-bottle:before { content:''; position:absolute; top:-40px; width:42%; height:54px; border-radius:12px 12px 5px 5px; background:var(--bottle-accent); box-shadow: inset 0 7px rgba(255,255,255,.16); transition:background-color .7s ease; }
-        .rhythm-bottle__label { width:78%; min-height:40%; padding:28px 12px; border:1px solid color-mix(in srgb, var(--bottle-accent) 28%, transparent); background:color-mix(in srgb, var(--bottle-wash) 38%, var(--bg)); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:var(--bottle-ink); transform:rotate(-3deg); transition:background-color .7s ease, color .7s ease; }
-        .rhythm-bottle__label span,.rhythm-bottle__label small { font-size:10px; letter-spacing:.18em; }
-        .rhythm-bottle__label strong { margin:8px 0; font-family:var(--font-primary); font-size:25px; line-height:1; }
+        .rhythm-bottle { position:relative; width:min(52vw,290px); height:min(72vh,560px); border:2px solid rgba(255,255,255,.82); border-radius:72px 72px 44px 44px; background:linear-gradient(90deg,rgba(255,255,255,.46) 0%,rgba(255,255,255,.1) 18%,rgba(255,255,255,.22) 52%,rgba(255,255,255,.58) 82%,rgba(255,255,255,.24) 100%); box-shadow:inset 12px 0 18px rgba(255,255,255,.5),inset -12px 0 24px color-mix(in srgb,var(--bottle-accent) 12%,transparent),inset 0 -12px 22px rgba(255,255,255,.3),0 48px 78px rgba(31,31,22,.24); display:flex; align-items:center; justify-content:center; isolation:isolate; transition:border-color .7s ease,box-shadow .7s ease; }
+        .rhythm-bottle:after { content:''; position:absolute; inset:8px; z-index:-1; border:1px solid rgba(255,255,255,.48); border-radius:64px 64px 38px 38px; pointer-events:none; }
+        .rhythm-bottle__cap { position:absolute; top:-64px; left:50%; z-index:5; width:42%; height:38px; transform:translateX(-50%); border:1px solid color-mix(in srgb,var(--bottle-accent) 72%,black); border-radius:10px 10px 6px 6px; background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--bottle-accent) 88%,black) 0 3px,var(--bottle-accent) 3px 7px); box-shadow:inset 0 7px rgba(255,255,255,.2),0 7px 12px rgba(31,31,22,.16); transition:background-color .7s ease,border-color .7s ease; }
+        .rhythm-bottle__neck { position:absolute; top:-38px; left:50%; z-index:-2; width:36%; height:82px; transform:translateX(-50%); border:2px solid rgba(255,255,255,.78); border-bottom:0; border-radius:18px 18px 8px 8px; background:linear-gradient(90deg,rgba(255,255,255,.5),color-mix(in srgb,var(--bottle-wash) 30%,transparent),rgba(255,255,255,.56)); box-shadow:inset -9px 0 14px color-mix(in srgb,var(--bottle-accent) 11%,transparent); }
+        .rhythm-bottle__milk { position:absolute; inset:13% 9px 9px; z-index:-2; overflow:hidden; border-radius:46px 46px 34px 34px; background:linear-gradient(90deg,color-mix(in srgb,var(--bottle-accent) 48%,white),color-mix(in srgb,var(--bottle-wash) 68%,white) 44%,color-mix(in srgb,var(--bottle-accent) 58%,white)); box-shadow:inset 18px 0 24px rgba(255,255,255,.28),inset -18px 0 26px color-mix(in srgb,var(--bottle-accent) 22%,transparent),inset 0 -24px 34px color-mix(in srgb,var(--bottle-accent) 28%,transparent); opacity:.96; transition:background .8s cubic-bezier(.22,1,.36,1),box-shadow .8s ease; }
+        .rhythm-bottle__milk:before { content:''; position:absolute; left:3%; right:3%; top:-7px; height:18px; border:1px solid rgba(255,255,255,.72); border-radius:50%; background:color-mix(in srgb,var(--bottle-wash) 60%,white); box-shadow:0 5px 12px color-mix(in srgb,var(--bottle-accent) 22%,transparent),inset 0 3px rgba(255,255,255,.62); transition:background-color .8s ease; }
+        .rhythm-bottle__milk:after { content:''; position:absolute; inset:4% 8% auto; height:54%; border-radius:50%; background:linear-gradient(110deg,rgba(255,255,255,.28),transparent 54%); filter:blur(5px); }
+        .rhythm-bottle__shine { position:absolute; left:9%; top:9%; bottom:10%; z-index:3; width:10%; border-radius:999px; background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.06)); filter:blur(.5px); opacity:.76; pointer-events:none; }
+        .rhythm-bottle__base { position:absolute; inset:auto 10% 2.5%; z-index:3; height:3%; border-radius:50%; border-bottom:2px solid rgba(255,255,255,.76); background:rgba(255,255,255,.12); box-shadow:0 4px 9px color-mix(in srgb,var(--bottle-accent) 18%,transparent); }
         @keyframes rhythm-marquee { to { transform: translateX(-50%); } }
         @keyframes rhythm-orbit { to { transform: rotate(360deg); } }
-        @keyframes rhythm-float { 0%,100% { transform:translate3d(0,0,0) rotate(-8deg); } 50% { transform:translate3d(8px,-18px,0) rotate(10deg); } }
-        @media (max-width:1023px) {
-          .rhythm-mood-copy { min-height:100svh; padding-bottom:42vh; }
-          .rhythm-mood-stage { inset:auto 0 0 !important; height:46vh; opacity:.7 !important; }
-          .rhythm-mood-stage .rhythm-particle { display:none; }
-          .rhythm-mood-stage .rhythm-bottle { width:min(32vw,145px); height:min(36vh,300px); border-radius:28px 28px 24px 24px; }
-          .rhythm-mood-stage .rhythm-bottle:before { top:-26px; height:36px; }
-          .rhythm-mood-stage .rhythm-bottle__label { padding:18px 8px; }
-          .rhythm-mood-stage .rhythm-bottle__label strong { font-size:17px; }
-        }
         @media (prefers-reduced-motion: reduce) { .rhythm-home *, .rhythm-home *:before, .rhythm-home *:after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; } }
       `}</style>
 
@@ -268,78 +187,6 @@ export default function RhythmScrollytelling() {
           ))}
         </div>
       </div>
-
-      <section id="chon-nhip" ref={moodRef} className="relative h-[300svh] bg-surface lg:h-[340vh]">
-        <div className="sticky top-0 min-h-[100svh] overflow-hidden pt-20">
-          <div className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-[1440px] grid-cols-1 lg:grid-cols-2">
-            <div className="rhythm-mood-copy relative z-10 flex flex-col justify-between border-b border-border p-6 sm:p-10 lg:border-b-0 lg:border-r lg:p-14">
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
-                <span>Chọn nhịp của bạn</span><span>0{activeMood + 1} / 03</span>
-              </div>
-              <div key={activeMood} className="animate-fade-in-up py-10">
-                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-text-muted">{moods[activeMood].kicker}</p>
-                <h2 className="rhythm-display whitespace-pre-line text-[clamp(3.7rem,8vw,8rem)] font-semibold uppercase leading-[0.82]">
-                  {moods[activeMood].title}
-                </h2>
-                <p className="mt-8 max-w-md text-base leading-relaxed text-text-muted sm:text-lg">{moods[activeMood].copy}</p>
-              </div>
-              <div className="flex items-end justify-between border-t border-border pt-5">
-                <span className="text-xs uppercase tracking-[0.18em] text-primary">{moods[activeMood].note}</span>
-                <div className="flex gap-2">
-                  {moods.map((_, index) => <span key={index} className={`h-1.5 transition-all duration-500 ${index === activeMood ? 'w-12 bg-primary' : 'w-5 bg-border'}`} />)}
-                </div>
-              </div>
-            </div>
-            <div
-              className="rhythm-mood-stage pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden opacity-20 lg:pointer-events-auto lg:relative lg:inset-auto lg:opacity-100"
-              style={{
-                ...({
-                  '--bottle-accent': getProductPalette(activeMood).accent,
-                  '--bottle-wash': getProductPalette(activeMood).wash,
-                  '--bottle-glow': getProductPalette(activeMood).glow,
-                } as CSSProperties),
-                backgroundColor: getProductPalette(activeMood).wash,
-              }}
-            >
-              <span className="rhythm-display absolute -left-10 top-10 text-[11rem] font-bold leading-none text-primary/[0.07]">0{activeMood + 1}</span>
-              <div className="rhythm-mood-orb absolute left-1/2 top-1/2 h-[48vmin] w-[48vmin] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ backgroundColor: getProductPalette(activeMood).glow }} />
-              <div className="absolute inset-0">
-                <span className="rhythm-particle left-[18%] top-[25%]" />
-                <span className="rhythm-particle right-[18%] top-[32%]" />
-                <span className="rhythm-particle bottom-[22%] left-[24%]" />
-                <span className="rhythm-particle bottom-[18%] right-[23%]" />
-              </div>
-              <div
-                className="relative z-10 h-[54vh] w-[48%] lg:h-[62vh] lg:w-[52%]"
-                style={{
-                  transform: `translate3d(${bottleX}px, ${bottleY}px, 0) rotate(${bottleRotate}deg) scale(${bottleScale})`,
-                  opacity: 1 - outro * 0.85,
-                  willChange: 'transform, opacity',
-                }}
-              >
-                {moods.map((_, index) => {
-                  const distance = Math.abs(timeline - index);
-                  const opacity = Math.max(0, 1 - distance * 1.75);
-                  return (
-                    <div
-                      key={`mood-bottle-${index}`}
-                      className="rhythm-mood-bottle"
-                      style={{ opacity, transform: `scale(${0.96 + opacity * 0.04})` }}
-                      aria-hidden={index !== activeMood}
-                    >
-                      <ProductVisual product={moodProducts[index]} paletteIndex={index} bottleMode={!moodProducts[index]} priority={index === 0} />
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="absolute bottom-6 right-6 max-w-[230px] border-t border-primary/30 pt-3 text-right lg:bottom-12 lg:right-12 lg:pt-4">
-                <p className="text-xs uppercase tracking-[0.18em] text-primary">{featured?.name || 'Sữa hạt Nhà Làm'}</p>
-                <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-text-muted">Cuộn để đổi vị</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section className="border-y border-primary bg-primary px-4 py-24 text-bg sm:px-6 sm:py-32 lg:px-10">
         <div className="mx-auto max-w-[1440px]">
@@ -367,7 +214,7 @@ export default function RhythmScrollytelling() {
           <div className="mb-12 flex flex-col gap-7 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-primary">Today&apos;s drop / 05</p>
-              <h2 className="rhythm-display text-[clamp(3.6rem,7vw,7rem)] font-semibold uppercase leading-[0.82]">Chọn chai<br />đúng nhịp.</h2>
+              <h2 className="rhythm-display text-[clamp(3.6rem,7vw,7rem)] font-semibold uppercase leading-[0.82]">Tìm chai<br />hợp gu.</h2>
             </div>
             <Link href="/products" className="group inline-flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.14em] text-primary">Xem tất cả <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
           </div>
